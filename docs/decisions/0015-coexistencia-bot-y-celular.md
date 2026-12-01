@@ -1,13 +1,13 @@
 ---
 title: ADR-0015 — Bot y celular en el mismo número (coexistencia)
-status: propuesto
+status: aceptado
 fecha: 2026-12-01
 last_updated: 2026-12-01
 ---
 
 # ADR-0015 — Bot y celular en el mismo número (coexistencia)
 
-**Estado:** Propuesto. Espera la decisión de Alí. Si se acepta, reemplaza en parte a [[0011-numero-whatsapp-coexistencia]].
+**Estado:** Aceptado el 2026-12-01 por Alí. Reemplaza en parte a [[0011-numero-whatsapp-coexistencia]]: su opción C queda como respaldo.
 
 ## Contexto
 
@@ -30,7 +30,7 @@ Documentación de Meta consultada el 2026-12-01 ("Onboard WhatsApp Business app 
   3. Tener el **webhook funcionando**, suscrito además a `history`, `smb_message_echoes`, `smb_app_state_sync` y `account_update`.
   4. Usar la app WhatsApp Business 2.24.17 o superior. El número no puede estar en ningún portafolio, página de Facebook ni bandeja de Meta Business Suite.
 
-## Decisión propuesta
+## Decisión
 
 **Coexistencia como meta, con la bandeja del panel como base.**
 

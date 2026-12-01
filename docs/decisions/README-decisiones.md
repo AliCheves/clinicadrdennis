@@ -41,11 +41,11 @@ last_updated: AAAA-MM-DD
 | [[0008-un-doctor-un-consultorio]] | Un solo doctor y un solo consultorio | Aceptado |
 | [[0009-datos-sensibles]] | DUI cifrado y nada clínico en el chat | Aceptado |
 | [[0010-acceso-a-datos-solo-por-servidor]] | Todo acceso a datos de pacientes pasa por la capa de servidor | Aceptado |
-| [[0011-numero-whatsapp-coexistencia]] | Número del consultorio solo en la Cloud API, con bandeja de respuestas en el panel (opción C) | Aceptado |
+| [[0011-numero-whatsapp-coexistencia]] | Número del consultorio solo en la Cloud API, con bandeja de respuestas en el panel (opción C) | Aceptado, reemplazado en parte por ADR-0015 |
 | [[0012-recordatorios-idempotentes]] | Recordatorios idempotentes | Aceptado |
 | [[0013-documentacion-como-vault]] | Documentación como vault de Obsidian, en español | Aceptado |
 | [[0014-panel-base-antes-del-bot]] | Construir el panel base antes que el bot | Aceptado |
-| [[0015-coexistencia-bot-y-celular]] | Bot y celular en el mismo número (coexistencia) | Propuesto |
+| [[0015-coexistencia-bot-y-celular]] | Bot y celular en el mismo número (coexistencia) | Aceptado |
 
 Las decisiones 0001 a 0012 salen de la propuesta de proyecto del 2026-10-10; se registraron como ADR el 2026-10-20.
 

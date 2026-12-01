@@ -29,7 +29,7 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
   - Requisito nuevo: alerta cuando el paciente no responde al recordatorio.
   - El Excel de pacientes llegará pronto.
   - Siguen abiertas: nombre legal, datos de la web, hora de los recordatorios, corte y plazo.
-- El doctor pidió usar el número en forma dual (bot y secretaria) y en varios dispositivos. ADR-0015 **propuesto**: coexistencia como meta, con la bandeja del panel como base y la opción C de ADR-0011 como respaldo ([[0015-coexistencia-bot-y-celular]]).
+- El doctor pidió usar el número en forma dual (bot y secretaria) y en varios dispositivos. ADR-0015 **aceptado** por Alí el 2026-12-01: coexistencia como meta, con la bandeja del panel como base y la opción C de ADR-0011 como respaldo ([[0015-coexistencia-bot-y-celular]]).
 
 ## 2026-11-25 — Fase 0.5: esquema, RLS, DUI cifrado y panel con datos ficticios
 
