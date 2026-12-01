@@ -2,7 +2,7 @@
 title: Bitácora del proyecto
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 ---
 
 # Bitácora del proyecto
@@ -19,6 +19,51 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 ```
 
 ---
+
+## 2026-12-01 — Pulida visual del panel
+
+- Pedido del doctor en la demo: pulir colores y diseño. Barra lateral con íconos, paleta más fría solo para el panel (`.zona-panel`; la landing no cambia), franja de color por estado en cada cita, insignias con punto, totales en rejilla, jerarquía de botones en Casos y login con la misma paleta ([[panel]]).
+- `getStaff()` con `connection()`: elimina el aviso de Next por `Date.now()` durante el prerender. El aviso ya existía antes del rediseño.
+- Verificación: lint, tipos y build ✓; Vitest 18/18; Playwright del panel 11/11 (con axe AA y 375 px); landing 24/24.
+- Incidente local: iCloud volvió a desalojar unos 16 700 archivos del proyecto (disco al 95 %). Se recuperó reiniciando `bird` y reinstalando `node_modules` ([[testing-local-supabase]]).
+
+## 2026-12-01 — Reunión con el doctor y propuesta de coexistencia
+
+- Demostración del 2026-11-26: al doctor le gustó el panel. Pidió pulir colores y diseño.
+- Respuestas registradas en [[respuestas-doctor-cuestionario]] § Reunión del 2026-11-26:
+  - Capacidad sin cerrar.
+  - Cuenta Gmail del calendario indicada (fuera del repo).
+  - Requisito nuevo: alerta cuando el paciente no responde al recordatorio.
+  - El Excel de pacientes llegará pronto.
+  - Siguen abiertas: nombre legal, datos de la web, hora de los recordatorios, corte y plazo.
+- El doctor pidió usar el número en forma dual (bot y secretaria) y en varios dispositivos. ADR-0015 **aceptado** por Alí el 2026-12-01: coexistencia como meta, con la bandeja del panel como base y la opción C de ADR-0011 como respaldo ([[0015-coexistencia-bot-y-celular]]).
+
+## 2026-11-25 — Fase 0.5: esquema, RLS, DUI cifrado y panel con datos ficticios
+
+- Auditoría entregada y aprobada por Alí con D1 a D8 ([[fase-0-5-auditoria]]). Trabajo en `feature/fase-0-5-esquema-y-panel`.
+- **Base de datos** ([[supabase-schema]], ahora `en-curso`):
+  - Dos migraciones: 12 tablas con los cambios de la auditoría, más el horario y los tipos de cita del doctor.
+  - RLS por rol. `anon` sin acceso.
+  - Columna del DUI sin `SELECT`; `doctor_get_dui()` registra en la auditoría en la misma transacción; `log_audit()` no se puede suplantar.
+  - 28 pruebas pgTAP.
+- **Cifrado** (`src/lib/crypto/`): AES-256-GCM con IV aleatorio y HMAC-SHA256 para duplicados, con 9 pruebas unitarias.
+- **Login y panel** ([[panel]]):
+  - Supabase Auth con acciones de servidor; `requireStaff()` en cada página y acción.
+  - Pantallas: semana del doctor, agenda, casos (asignar y cambiar estado), sin vincular, pacientes con DUI auditado y vista previa de conversaciones (D4).
+  - `/login` y `/panel` responden 404 sin Supabase (D5), comprobado con un build sin variables.
+- **Semilla de demostración** solo local (`npm run db:demo`): 40 "Paciente de Prueba", unas 120 citas de cinco semanas, recordatorios, 8 conversaciones y 6 casos, con tres barreras.
+- **Pruebas:**
+  - 11 pruebas de Playwright del panel por rol: el DUI no aparece en el HTML de la secretaria, el revelado del doctor queda auditado, 375 px y axe AA.
+  - Trabajo nuevo de CI con Supabase local.
+- **Decisiones:**
+  - [[0002-runtime-del-backend]] aceptado, opción B.
+  - [[0014-panel-base-antes-del-bot]] aceptado.
+- Next.js pasó a 16.4.6 por avisos de seguridad sobre caché y cookies.
+- **Incidente de entorno:** iCloud había desalojado archivos del repositorio (`node_modules`, `.next`, `.git`) y colgaba `tsc`, `npx` y `git push`. Se regeneró y descargó todo; la nota está en [[testing-local-supabase]].
+- **Pendiente:**
+  - Autenticación en dos pasos (TOTP), antes de la Fase 3.
+  - Capacidad por franja y demás preguntas al doctor ([[guion-demo-doctor]]).
+- Enlaces: [[panel]] [[supabase-schema]] [[security-and-privacy]] [[guion-demo-doctor]]
 
 ## 2026-11-25 — ADR-0011 aceptado: número solo en la API y bandeja en el panel
 
