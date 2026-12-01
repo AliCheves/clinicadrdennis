@@ -2,7 +2,7 @@
 title: Panel del doctor y la secretaria
 status: en-curso
 scope: src/app/(auth)/, src/app/(panel)/, src/lib/auth/, src/lib/supabase/, src/modules/agenda, src/modules/patients, src/modules/conversation, src/config/content/panel.ts
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 verified_commit: 7755854
 ---
 
@@ -120,6 +120,13 @@ RootLayout (src/app/layout.tsx)
 
 - **Dos pasos (TOTP): no implementado todavía.** La auditoría lo proponía para esta fase y exigirlo desde la Fase 3 (D2). Queda como requisito antes de operar con datos reales.
 - Las citas canceladas se muestran tachadas, no con opacidad, para cumplir contraste AA.
+- **Diseño (2026-12-01, pedido del doctor en la demo):**
+  - Barra lateral fija desde `lg`, con íconos (`_components/iconos.tsx`) y el usuario y "Cerrar sesión" abajo. En móvil, la misma navegación es una fila desplazable y el botón de salir es compacto (con `aria-label`).
+  - Paleta propia del panel con la clase `.zona-panel` en `globals.css`: fondo, bordes y textos neutros más fríos, en claro y oscuro. El acento y los tonos de estado se comparten con la landing, que no cambia.
+  - Cada cita lleva una franja lateral del color de su estado (`barraCita`) y las insignias llevan un punto. Totales de la semana en rejilla, con el total destacado. El día de hoy va con el encabezado en color de acento.
+  - En Casos, "Asignarme" es el botón principal y los filtros son píldoras. El login usa la misma paleta.
+- `getStaff()` llama a `connection()`: el panel siempre se arma por petición. Así se eliminó el aviso "blocking-prerender-current-time", que ya salía antes del rediseño en `/panel/semana` y `/panel/agenda`.
+- La prueba "la secretaria se asigna un caso abierto" consume un caso por corrida: tras unas tres corridas hay que repetir `npm run db:demo`.
 - El aviso "Datos de demostración" aparece cuando la URL de Supabase es local.
 
 ## Conexiones

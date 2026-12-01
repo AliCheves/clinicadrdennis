@@ -22,7 +22,7 @@ export default async function SinVincularPage() {
       ) : (
         <ul className="space-y-3">
           {citas.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-borde bg-superficie p-4">
+            <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-borde bg-superficie shadow-sm p-4">
               <div className="min-w-0 space-y-1">
                 <p className="font-bold">{etiquetaFechaHora(c.inicio)}</p>
                 <p className="break-words">

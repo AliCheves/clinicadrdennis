@@ -30,11 +30,11 @@ export default async function PacientesPage({ searchParams }: PageProps<"/panel/
           type="search"
           defaultValue={busqueda}
           placeholder={t.placeholder}
-          className="min-h-12 min-w-0 flex-1 rounded-md border border-borde bg-superficie px-4"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-borde bg-superficie px-4 shadow-sm"
         />
         <button
           type="submit"
-          className="inline-flex min-h-12 items-center rounded-md bg-acento px-5 font-bold text-acento-texto hover:bg-acento-hover"
+          className="inline-flex min-h-12 items-center rounded-lg bg-acento px-5 shadow-sm font-bold text-acento-texto hover:bg-acento-hover"
         >
           {t.buscar}
         </button>
@@ -45,7 +45,7 @@ export default async function PacientesPage({ searchParams }: PageProps<"/panel/
       ) : pacientes.length === 0 ? (
         <p className="text-texto-suave">{t.vacio}</p>
       ) : (
-        <ul className="divide-y divide-borde rounded-lg border border-borde bg-superficie">
+        <ul className="divide-y divide-borde rounded-xl border border-borde bg-superficie shadow-sm">
           {pacientes.map((p) => (
             <li key={p.id}>
               <Link

@@ -26,7 +26,7 @@ export function VerDui({ pacienteId }: { pacienteId: string }) {
       <button
         type="submit"
         disabled={pendiente}
-        className="inline-flex min-h-11 items-center rounded-md border border-borde px-3 text-sm font-bold hover:bg-fondo disabled:opacity-70"
+        className="inline-flex min-h-11 items-center rounded-lg border border-borde bg-superficie px-3 text-sm font-bold hover:border-acento hover:text-acento disabled:opacity-70"
       >
         {t.verDui}
       </button>

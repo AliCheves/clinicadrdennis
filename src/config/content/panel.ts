@@ -95,13 +95,15 @@ export const panel = {
   },
 } as const;
 
-export const navegacion: { href: string; etiqueta: string; roles: Enums["staff_role"][] }[] = [
-  { href: "/panel/semana", etiqueta: "Esta semana", roles: ["doctor"] },
-  { href: "/panel/agenda", etiqueta: "Agenda", roles: ["doctor", "secretaria"] },
-  { href: "/panel/casos", etiqueta: "Casos", roles: ["doctor", "secretaria"] },
-  { href: "/panel/sin-vincular", etiqueta: "Sin vincular", roles: ["doctor", "secretaria"] },
-  { href: "/panel/pacientes", etiqueta: "Pacientes", roles: ["doctor", "secretaria"] },
-  { href: "/panel/conversaciones", etiqueta: "Conversaciones", roles: ["doctor", "secretaria"] },
+export type IconoNav = "semana" | "agenda" | "casos" | "sinVincular" | "pacientes" | "conversaciones";
+
+export const navegacion: { href: string; etiqueta: string; icono: IconoNav; roles: Enums["staff_role"][] }[] = [
+  { href: "/panel/semana", etiqueta: "Esta semana", icono: "semana", roles: ["doctor"] },
+  { href: "/panel/agenda", etiqueta: "Agenda", icono: "agenda", roles: ["doctor", "secretaria"] },
+  { href: "/panel/casos", etiqueta: "Casos", icono: "casos", roles: ["doctor", "secretaria"] },
+  { href: "/panel/sin-vincular", etiqueta: "Sin vincular", icono: "sinVincular", roles: ["doctor", "secretaria"] },
+  { href: "/panel/pacientes", etiqueta: "Pacientes", icono: "pacientes", roles: ["doctor", "secretaria"] },
+  { href: "/panel/conversaciones", etiqueta: "Conversaciones", icono: "conversaciones", roles: ["doctor", "secretaria"] },
 ];
 
 export const rolEtiqueta: Record<Enums["staff_role"], string> = {

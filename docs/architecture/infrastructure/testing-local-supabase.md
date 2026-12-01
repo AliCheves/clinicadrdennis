@@ -2,7 +2,7 @@
 title: Supabase local para desarrollo y pruebas
 status: implementado
 scope: supabase/config.toml, scripts db:start y db:stop
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 verified_commit: 7755854
 ---
 
@@ -106,9 +106,9 @@ En Fase 0 se verificó a mano que `db:start` levanta los servicios mientras el S
 
 ## Notas
 
-- **iCloud Drive.** Si el proyecto está dentro de `~/Documents` con la sincronización de iCloud activa, macOS puede desalojar archivos (`node_modules`, `.next`, incluso `.git`). Las herramientas que intentan leerlos se quedan colgadas sin error. Pasó el 2026-11-25.
+- **iCloud Drive.** Si el proyecto está dentro de `~/Documents` con la sincronización de iCloud activa, macOS puede desalojar archivos (`node_modules`, `.next`, incluso `.git`). Las herramientas que intentan leerlos se quedan colgadas sin error. Pasó el 2026-11-25 y otra vez el 2026-12-01, con el disco al 95 %: con poco espacio, macOS desaloja más.
   - Diagnóstico: `find . -flags +dataless`.
-  - Arreglo rápido: borrar y reinstalar `node_modules` y `.next`, y leer los demás archivos para que se descarguen.
+  - Arreglo rápido: borrar y reinstalar `node_modules` y `.next`, y leer los demás archivos para que se descarguen. Si la lectura también se cuelga, reiniciar el proceso de iCloud con `killall bird` (se vuelve a abrir solo).
   - Arreglo de fondo: marcar la carpeta como "Mantener descargado" en Finder, o mover el repositorio fuera de iCloud.
 - CI no levanta Supabase en Fase 0: no hay esquema que probar.
 

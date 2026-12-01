@@ -12,6 +12,23 @@ const clases: Record<Tono, string> = {
   neutro: "bg-neutro-fondo text-neutro-texto",
 };
 
+// Franja lateral de cada cita, del mismo tono que su insignia (clases literales para Tailwind).
+const barras: Record<Tono, string> = {
+  ok: "border-l-ok-texto",
+  info: "border-l-info-texto",
+  alerta: "border-l-alerta-texto",
+  peligro: "border-l-peligro-texto",
+  neutro: "border-l-neutro-texto/40",
+};
+
+const puntos: Record<Tono, string> = {
+  ok: "bg-ok-texto",
+  info: "bg-info-texto",
+  alerta: "bg-alerta-texto",
+  peligro: "bg-peligro-texto",
+  neutro: "bg-neutro-texto",
+};
+
 const tonoCita: Record<Enums["appointment_status"], Tono> = {
   programada: "info",
   confirmada: "ok",
@@ -28,7 +45,10 @@ const tonoCaso: Record<Enums["handoff_status"], Tono> = {
 
 export function Insignia({ tono, children }: { tono: Tono; children: string }) {
   return (
-    <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-bold whitespace-nowrap ${clases[tono]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${clases[tono]}`}
+    >
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${puntos[tono]}`} />
       {children}
     </span>
   );
@@ -40,4 +60,12 @@ export function InsigniaCita({ estado }: { estado: Enums["appointment_status"] }
 
 export function InsigniaCaso({ estado }: { estado: Enums["handoff_status"] }) {
   return <Insignia tono={tonoCaso[estado]}>{estadoCaso[estado]}</Insignia>;
+}
+
+export function barraCita(estado: Enums["appointment_status"]): string {
+  return `border-l-4 ${barras[tonoCita[estado]]}`;
+}
+
+export function puntoCita(estado: Enums["appointment_status"]): string {
+  return puntos[tonoCita[estado]];
 }

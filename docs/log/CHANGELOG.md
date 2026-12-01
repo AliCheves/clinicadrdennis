@@ -20,6 +20,13 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-01 — Pulida visual del panel
+
+- Pedido del doctor en la demo: pulir colores y diseño. Barra lateral con íconos, paleta más fría solo para el panel (`.zona-panel`; la landing no cambia), franja de color por estado en cada cita, insignias con punto, totales en rejilla, jerarquía de botones en Casos y login con la misma paleta ([[panel]]).
+- `getStaff()` con `connection()`: elimina el aviso de Next por `Date.now()` durante el prerender. El aviso ya existía antes del rediseño.
+- Verificación: lint, tipos y build ✓; Vitest 18/18; Playwright del panel 11/11 (con axe AA y 375 px); landing 24/24.
+- Incidente local: iCloud volvió a desalojar unos 16 700 archivos del proyecto (disco al 95 %). Se recuperó reiniciando `bird` y reinstalando `node_modules` ([[testing-local-supabase]]).
+
 ## 2026-12-01 — Reunión con el doctor y propuesta de coexistencia
 
 - Demostración del 2026-11-26: al doctor le gustó el panel. Pidió pulir colores y diseño.

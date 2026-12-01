@@ -33,16 +33,16 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
         <p className="text-texto-suave">{t.vacio}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-          <ul className="divide-y divide-borde self-start rounded-lg border border-borde bg-superficie">
+          <ul className="divide-y divide-borde self-start rounded-xl border border-borde bg-superficie shadow-sm">
             {conversaciones.map((x) => (
               <li key={x.id}>
                 <Link
                   href={`/panel/conversaciones?c=${x.id}`}
                   aria-current={x.id === seleccion ? "true" : undefined}
-                  className={`block space-y-1 px-4 py-3 hover:bg-fondo ${x.id === seleccion ? "bg-fondo" : ""}`}
+                  className={`block space-y-1 border-l-4 py-3 pr-4 pl-3 hover:bg-fondo ${x.id === seleccion ? "border-l-acento bg-fondo" : "border-l-transparent"}`}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold">{x.paciente ?? formatearTelefono(x.telefono)}</span>
+                    <span className="leading-snug font-semibold">{x.paciente ?? formatearTelefono(x.telefono)}</span>
                     {x.necesitaPersona && <Insignia tono="alerta">{t.necesitaPersona}</Insignia>}
                   </span>
                   {x.ultimoMensaje && <span className="block truncate text-sm text-texto-suave">{x.ultimoMensaje}</span>}
@@ -52,7 +52,7 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
             ))}
           </ul>
 
-          <section aria-label={t.titulo} className="min-w-0 rounded-lg border border-borde bg-superficie">
+          <section aria-label={t.titulo} className="min-w-0 rounded-xl border border-borde bg-superficie shadow-sm">
             {!actual ? (
               <p className="px-4 py-6 text-texto-suave">{t.elegir}</p>
             ) : (
@@ -65,8 +65,8 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
                   {mensajes.map((m) => (
                     <li key={m.id} className={`flex ${m.direccion === "out" ? "justify-end" : "justify-start"}`}>
                       <div
-                        className={`max-w-[85%] rounded-lg px-3 py-2 ${
-                          m.direccion === "out" ? "bg-info-fondo text-info-texto" : "border border-borde bg-fondo"
+                        className={`max-w-[85%] rounded-2xl px-4 py-2 shadow-sm ${
+                          m.direccion === "out" ? "rounded-br-sm bg-info-fondo text-info-texto" : "rounded-bl-sm border border-borde bg-fondo"
                         }`}
                       >
                         <p className="text-xs font-bold">

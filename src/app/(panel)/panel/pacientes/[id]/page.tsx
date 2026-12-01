@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function ListaCitas({ titulo, citas }: { titulo: string; citas: CitaDePaciente[] }) {
   return (
-    <section className="rounded-lg border border-borde bg-superficie">
+    <section className="rounded-xl border border-borde bg-superficie shadow-sm">
       <h2 className="border-b border-borde px-4 py-3 font-titulo text-lg font-semibold">{titulo}</h2>
       {citas.length === 0 ? (
         <p className="px-4 py-3 text-texto-suave">{panel.pacientes.sinCitas}</p>
@@ -59,7 +59,7 @@ export default async function PacientePage({ params }: PageProps<"/panel/pacient
       </Link>
       <Encabezado titulo={p.nombre} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section className="rounded-lg border border-borde bg-superficie p-4 lg:col-span-1">
+        <section className="rounded-xl border border-borde bg-superficie shadow-sm p-4 lg:col-span-1">
           <dl className="space-y-3">
             {datos.map((d) => (
               <div key={d.etiqueta}>
