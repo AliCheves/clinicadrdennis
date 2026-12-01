@@ -2,7 +2,7 @@
 title: Bitácora del proyecto
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 ---
 
 # Bitácora del proyecto
@@ -19,6 +19,17 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 ```
 
 ---
+
+## 2026-12-01 — Reunión con el doctor y propuesta de coexistencia
+
+- Demostración del 2026-11-26: al doctor le gustó el panel. Pidió pulir colores y diseño.
+- Respuestas registradas en [[respuestas-doctor-cuestionario]] § Reunión del 2026-11-26:
+  - Capacidad sin cerrar.
+  - Cuenta Gmail del calendario indicada (fuera del repo).
+  - Requisito nuevo: alerta cuando el paciente no responde al recordatorio.
+  - El Excel de pacientes llegará pronto.
+  - Siguen abiertas: nombre legal, datos de la web, hora de los recordatorios, corte y plazo.
+- El doctor pidió usar el número en forma dual (bot y secretaria) y en varios dispositivos. ADR-0015 **propuesto**: coexistencia como meta, con la bandeja del panel como base y la opción C de ADR-0011 como respaldo ([[0015-coexistencia-bot-y-celular]]).
 
 ## 2026-11-25 — Fase 0.5: esquema, RLS, DUI cifrado y panel con datos ficticios
 

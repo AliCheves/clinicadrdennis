@@ -45,6 +45,7 @@ last_updated: AAAA-MM-DD
 | [[0012-recordatorios-idempotentes]] | Recordatorios idempotentes | Aceptado |
 | [[0013-documentacion-como-vault]] | Documentación como vault de Obsidian, en español | Aceptado |
 | [[0014-panel-base-antes-del-bot]] | Construir el panel base antes que el bot | Aceptado |
+| [[0015-coexistencia-bot-y-celular]] | Bot y celular en el mismo número (coexistencia) | Propuesto |
 
 Las decisiones 0001 a 0012 salen de la propuesta de proyecto del 2026-10-10; se registraron como ADR el 2026-10-20.
 
