@@ -2,7 +2,7 @@
 title: Prompts de Claude Code por fase
 status: en-curso
 scope: docs/prompts/
-last_updated: 2026-10-20
+last_updated: 2026-12-02
 ---
 
 # Prompts de Claude Code por fase
@@ -22,7 +22,8 @@ Cada fase se entrega a Claude Code con un prompt que obliga a tres tiempos: audi
 |---|---|---|
 | [[00-fase-0-cimientos]] | Cimientos: repo, landing, entorno local, CI | Listo |
 | [[01-fase-0-5-esquema-y-panel]] | Esquema, RLS, cifrado y panel base con datos ficticios | Listo |
-| 02 a 05 | Agendar, recordatorios, piloto, expediente | Se redactan al llegar a cada fase, con el mismo molde |
+| [[02-fase-1-agendar]] | Bot de WhatsApp, Google Calendar y bandeja | Listo |
+| 03 a 05 | Recordatorios, piloto, expediente | Se redactan al llegar a cada fase, con el mismo molde |
 
 ## Molde para un prompt nuevo
 

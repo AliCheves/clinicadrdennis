@@ -2,7 +2,7 @@
 title: Bitácora del proyecto
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 
 # Bitácora del proyecto
@@ -19,6 +19,17 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 ```
 
 ---
+
+## 2026-12-02 — Fase 1: plan, prompt y auditoría
+
+- Plan [[fase-1-agendar]], prompt [[02-fase-1-agendar]] y auditoría de solo lectura [[fase-1-auditoria]], en la rama `docs/fase-1-auditoria`.
+- Recomendaciones principales:
+  - túnel a Supabase local para probar con Meta;
+  - cuenta de servicio de Google;
+  - reserva con bloqueo asesor en SQL;
+  - el bot se calla mientras atiende una persona;
+  - 4 plantillas para enviar ya.
+- Estimación: unos 12 días de trabajo. Espera la aprobación de Alí (D1 a D8) y la fusión del PR #6.
 
 ## 2026-12-01 — Pulida visual del panel
 
