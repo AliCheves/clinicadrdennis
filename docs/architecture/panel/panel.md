@@ -2,7 +2,7 @@
 title: Panel del doctor y la secretaria
 status: en-curso
 scope: src/app/(auth)/, src/app/(panel)/, src/lib/auth/, src/lib/supabase/, src/modules/agenda, src/modules/patients, src/modules/conversation, src/config/content/panel.ts
-last_updated: 2026-12-01
+last_updated: 2026-12-21
 verified_commit: 7755854
 ---
 
@@ -12,13 +12,13 @@ Panel web para el personal del consultorio. En la Fase 0.5 trabaja con datos fic
 
 - El doctor ve su semana y la agenda.
 - La secretaria ve la agenda, los casos pendientes, las citas sin vincular y los pacientes.
-- Los dos ven una vista previa de la bandeja de WhatsApp ([[0011-numero-whatsapp-coexistencia]]).
+- Los dos usan la bandeja de WhatsApp: responden dentro de la ventana de 24 horas y devuelven la conversación al asistente ([[0011-numero-whatsapp-coexistencia]], Fase 1).
 
 Todo el acceso a datos pasa por el servidor con la sesión del usuario: RLS es la segunda barrera ([[0010-acceso-a-datos-solo-por-servidor]]).
 
 Estado: implementado lo de la Fase 0.5. Pendiente:
 - Autenticación en dos pasos (TOTP), que se exige desde la Fase 3.
-- Editar citas, responder en la bandeja y crear pacientes, que llegan con la Fase 1.
+- Editar citas y crear pacientes desde el panel. La bandeja ya responde (Fase 1).
 
 ---
 
@@ -59,7 +59,7 @@ Estado: implementado lo de la Fase 0.5. Pendiente:
 | `/panel/sin-vincular` | Ambos | Citas con `patient_id` nulo desde la semana actual, con el título de Calendar |
 | `/panel/pacientes` | Ambos | Búsqueda `?q=` por nombre o teléfono (mínimo 2 caracteres) |
 | `/panel/pacientes/[id]` | Ambos | Contacto, próximas citas e historial. DUI: la secretaria ve "Registrado"; el doctor tiene el botón "Ver DUI" (auditado) |
-| `/panel/conversaciones` | Ambos | Vista previa de la bandeja, de solo lectura, con `?c=<id>` |
+| `/panel/conversaciones` | Ambos | Bandeja con `?c=<id>`: responder (ventana de 24 horas abierta) y "Devolver al asistente". Mientras el personal tiene la conversación, el bot no contesta. Los mensajes con fecha de nacimiento o DUI se muestran como omitidos |
 
 ### Árbol de componentes
 
@@ -75,7 +75,7 @@ RootLayout (src/app/layout.tsx)
         ├── sin-vincular/page
         ├── pacientes/page     búsqueda (GET)
         ├── pacientes/[id]/page → VerDui (cliente, useActionState → verDui)
-        └── conversaciones/page lista + hilo de solo lectura
+        └── conversaciones/page lista + hilo + responder (responder.tsx) + devolver al asistente
 ```
 
 ## Flujos

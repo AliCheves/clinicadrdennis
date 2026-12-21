@@ -1,8 +1,8 @@
 ---
 title: Sincronización con Google Calendar
-status: planificado
+status: en-curso
 scope: src/lib/google/, src/modules/sync/, src/app/api/google/
-last_updated: 2026-10-20
+last_updated: 2026-12-21
 verified_commit: n/a
 ---
 
@@ -11,6 +11,17 @@ verified_commit: n/a
 El bot y la secretaria escriben en la misma agenda. Google Calendar es la verdad sobre la ocupación ([[0003-calendar-fuente-de-verdad]]); PostgreSQL guarda un espejo de las citas y todo lo demás. Este documento define cómo se mantienen de acuerdo.
 
 ---
+
+## Implementado en la Fase 1 (2026-12-21)
+
+Probado con un cliente simulado y contra Supabase local; todavía sin credenciales de Google ([[runbook-activar-bot]]).
+
+- `src/lib/google/calendar.ts`: cliente propio con `fetch` (sin el SDK `googleapis`): token, `freeBusy`, crear, mover y cancelar eventos, cambios con `syncToken` y `events.watch`.
+- `src/modules/sync/`: lectura del título (`titulo.ts`), cambios normalizados (`calendario.ts`), estado y canal de avisos (`estado.ts`).
+- `src/modules/agenda/reservas.ts`: reserva del bot con `reservar_cita_bot()` y segunda revisión en `freeBusy`, cancelación (primero en Calendar), y aplicación de los cambios a `appointments`.
+- Rutas: `/api/google/notificaciones` (aviso push validado con el token del canal, derivado de `CRON_SECRET`), `/api/cron/sincronizar-calendario` y `/api/cron/renovar-canal-calendario`.
+- Sobreagenda: los eventos que se traslapan se reflejan tal cual ([[0016-franja-nominal-de-30-minutos]]). Los de día completo ocupan pero no son citas.
+- Se recomienda un calendario aparte para las citas ([[fase-1-auditoria]], decisión 7).
 
 ## Responsabilidades
 

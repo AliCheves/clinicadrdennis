@@ -36,7 +36,12 @@ El paciente agenda, consulta, reprograma y cancela su cita por WhatsApp. Google 
 
 ## Estado (2026-12-21)
 
-Auditoría en [[fase-1-auditoria]]. Alí delegó la aprobación el 2026-12-21; la implementación va en `feature/fase-1-agendar`.
+Auditoría en [[fase-1-auditoria]]. Alí delegó la aprobación el 2026-12-21. Implementada en `feature/fase-1-agendar`:
+
+- Lint, tipos y build ✓ (con y sin variables). Vitest 73/73. pgTAP 37/37. Integración contra Supabase local 6/6 (`npm run test:integracion`).
+- Playwright no corrió en esta sesión (sin navegador disponible); corre en CI.
+- Falta conectar las cuentas del doctor: [[runbook-activar-bot]].
+- Pendiente para la Fase 2: plantillas, recordatorios, correo y aviso a la secretaria por WhatsApp.
 
 ## Conexiones
 
@@ -46,3 +51,4 @@ Auditoría en [[fase-1-auditoria]]. Alí delegó la aprobación el 2026-12-21; l
 - [[google-calendar-sync]]
 - [[modules-overview]]
 - [[0016-franja-nominal-de-30-minutos]]
+- [[runbook-activar-bot]]

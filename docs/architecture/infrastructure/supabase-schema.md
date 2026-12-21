@@ -2,7 +2,7 @@
 title: Esquema de base de datos
 status: en-curso
 scope: supabase/migrations/, supabase/tests/database/, src/types/database.ts
-last_updated: 2026-11-25
+last_updated: 2026-12-21
 verified_commit: 7755854
 ---
 
@@ -17,7 +17,8 @@ PostgreSQL gestionado en Supabase. Doce tablas: personal del panel, pacientes, t
 - `appointments.calendar_title`: el título original del evento, para la pantalla "sin vincular".
 - `appointments.created_by` → `staff_users`.
 - `messages.sent_by` → `staff_users`, para la bandeja de la opción C ([[0011-numero-whatsapp-coexistencia]]). Si no es nulo, el mensaje es saliente.
-- `messages.kind` con `CHECK` (`texto`, `boton`, `lista`, `plantilla`).
+- `messages.kind` con `CHECK` (`texto`, `boton`, `lista`, `plantilla`, y desde la Fase 1 `otro` para fotos, audios y ubicaciones).
+- Fase 1 (`20261221000001_fase_1_agendar.sql`): `conversations.paused_at`, trigger de `updated_at` en `conversations`, `UPDATE` de `dui_encrypted` y `dui_hash` revocado al navegador, y `reservar_cita_bot()` (solo `service_role`, bloqueo asesor por día, sin traslapes entre citas activas). Pruebas en `supabase/tests/database/fase1.test.sql`.
 - `handoff_requests.resolution_note`, más un `CHECK` que exige `resolved_at` si y solo si el estado es `resuelto`.
 - `patients.source` con `CHECK` (`bot`, `panel`, `importacion`, `semilla`). Además:
   - `CHECK` de E.164 en los teléfonos y `birth_date <= current_date`;

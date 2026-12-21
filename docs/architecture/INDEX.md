@@ -13,8 +13,9 @@ Punto de entrada único a la documentación. El sistema permite a los pacientes 
 Estado general:
 
 - **Fase 0 cerrada:** landing desplegada en `clinicadrdennis.vercel.app`.
-- **Fase 0.5 implementada** en `feature/fase-0-5-esquema-y-panel`: esquema con RLS, DUI cifrado y auditado, login por rol y panel con datos ficticios en Supabase local.
-- WhatsApp, Calendar y recordatorios siguen `planificado`; cada documento lo indica en su frontmatter.
+- **Fase 0.5 fusionada** el 2026-12-21: esquema con RLS, DUI cifrado y auditado, login por rol y panel.
+- **Fase 1 implementada** en `feature/fase-1-agendar`: webhook de WhatsApp, bot de agendar, consultar, reprogramar y cancelar, sincronización con Google Calendar y bandeja de la secretaria. Probada contra Supabase local; falta conectar las cuentas del doctor ([[runbook-activar-bot]]).
+- Recordatorios y correo siguen `planificado` (Fase 2).
 
 ---
 
@@ -28,6 +29,7 @@ Estado general:
 - **"¿Qué hace el panel y quién ve qué?"** → [[panel]] → [[supabase-schema]] § RLS
 - **"¿Cómo muestro la demo al doctor?"** → [[guion-demo-doctor]]
 - **"¿Cómo se conecta WhatsApp?"** → [[whatsapp-integration]] → [[runbook-meta-whatsapp-setup]]
+- **"¿Qué falta para encender el bot?"** → [[runbook-activar-bot]]
 - **"¿Cómo se sincroniza con Google Calendar?"** → [[google-calendar-sync]]
 - **"¿Cómo salen los recordatorios?"** → [[reminders]]
 - **"¿Cómo se protegen los datos?"** → [[security-and-privacy]]
@@ -47,8 +49,8 @@ Estado general:
 | Doc | Cubre | Estado |
 |---|---|---|
 | [[supabase-schema]] | Las 12 tablas, índices, semillas y RLS | en-curso |
-| [[whatsapp-integration]] | Cuenta de Meta, número, plantillas, webhook, ventana de 24 h | planificado |
-| [[google-calendar-sync]] | Sincronización en dos vías, avisos push, reserva sin doble cita | planificado |
+| [[whatsapp-integration]] | Cuenta de Meta, número, plantillas, webhook, bot, ventana de 24 h | en-curso |
+| [[google-calendar-sync]] | Sincronización en dos vías, avisos push, reserva sin doble cita | en-curso |
 | [[reminders]] | Recordatorios a 2 días y el mismo día, idempotencia | planificado |
 | [[security-and-privacy]] | Clasificación de datos, cifrado del DUI, roles, auditoría, retención | en-curso |
 | [[environments-and-accounts]] | Registro de cuentas, titulares y estado (sin secretos) | en-curso |
@@ -92,9 +94,13 @@ Estado general:
 | `/panel/casos` | `(panel)` | Doctor y secretaria | [[panel]] | implementado |
 | `/panel/sin-vincular` | `(panel)` | Doctor y secretaria | [[panel]] | implementado (solo lectura) |
 | `/panel/pacientes` y `/panel/pacientes/[id]` | `(panel)` | Doctor y secretaria (DUI: solo el doctor, auditado) | [[panel]] | implementado |
-| `/panel/conversaciones` | `(panel)` | Doctor y secretaria | [[panel]] | vista previa de solo lectura |
+| `/panel/conversaciones` | `(panel)` | Doctor y secretaria | [[panel]] | implementado (responder y devolver al asistente) |
+| `/api/whatsapp/webhook` | `api` | Meta (firma HMAC) | [[whatsapp-integration]] | implementado |
+| `/api/google/notificaciones` | `api` | Google (token del canal) | [[google-calendar-sync]] | implementado |
+| `/api/cron/sincronizar-calendario` | `api` | Cron (`CRON_SECRET`) | [[google-calendar-sync]] | implementado |
+| `/api/cron/renovar-canal-calendario` | `api` | Cron (`CRON_SECRET`) | [[google-calendar-sync]] | implementado |
 
-Las rutas de `api/` (webhook y cron) llegan en la Fase 1 ([[0002-runtime-del-backend]]).
+Las rutas de `api/` siguen [[0002-runtime-del-backend]]: Route Handlers de Next.js; el cron lo llama `pg_cron` ([[runbook-activar-bot]]).
 
 ---
 
@@ -146,6 +152,10 @@ TRANSVERSAL
 | `PII_ENCRYPTION_KEY` | Sí | Cifrado AES-256-GCM del DUI |
 | `PII_HASH_KEY` | Sí | HMAC del DUI para detectar duplicados |
 | `CRON_SECRET` | Sí | Autenticar las llamadas de cron a los endpoints internos |
+| `BOT_ENABLED` | Sí | `1` para que el bot conteste. Sin él, el webhook solo registra mensajes |
+| `WHATSAPP_TEST_NUMBERS` | No (sí hasta el piloto) | Teléfonos a los que el bot responde, separados por comas. Vacío: responde a todos |
+| `WHATSAPP_GRAPH_VERSION` | No | Versión de la Graph API de Meta; por defecto `v23.0` |
+| `NEXT_PUBLIC_SITE_URL` | No | URL pública del sitio, para el enlace de privacidad y el canal de Calendar |
 | `CLINIC_TIMEZONE` | No | Por defecto `America/El_Salvador` |
 | `SENTRY_DSN` | No | Monitoreo de errores |
 
@@ -187,4 +197,6 @@ Instrucciones completas en [[CONVENTIONS]]. Resumen: tabla nueva → [[supabase-
 - [[panel]]
 - [[testing-local-supabase]]
 - [[guion-demo-doctor]]
+- [[runbook-activar-bot]]
+- [[fase-1-agendar]]
 - [[CHANGELOG]]

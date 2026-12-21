@@ -20,6 +20,16 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-21 — Fase 1 implementada (agendar por WhatsApp)
+
+- Webhook de WhatsApp con firma HMAC e idempotencia; bot determinista para agendar, consultar, reprogramar y cancelar; registro de pacientes nuevos con consentimiento y DUI cifrado ([[whatsapp-integration]]).
+- Disponibilidad con horario, excepciones, citas y `freeBusy` de Calendar; reserva sin doble cita del bot (`reservar_cita_bot()`); sincronización incremental, avisos push y cron ([[google-calendar-sync]]).
+- Bandeja del panel: responder dentro de 24 horas y devolver al asistente ([[panel]]).
+- Barreras antes del piloto: `BOT_ENABLED` y `WHATSAPP_TEST_NUMBERS`. Nada se conectó a Meta ni a Google.
+- Migración `20261221000001_fase_1_agendar.sql`. Verificación: lint, tipos, build, Vitest 73/73, pgTAP 37/37, integración 6/6. Playwright queda para CI.
+- Pasos de cuentas pendientes: [[runbook-activar-bot]].
+- Enlaces: [[fase-1-agendar]] [[fase-1-auditoria]]
+
 ## 2026-12-21 — Fase 0.5 fusionada y franja nominal
 
 - PR #6 (Fase 0.5) revisado y fusionado en `main`, con los cuatro chequeos de CI en verde. Las decisiones D1 a D8 de [[fase-0-5-auditoria]] quedan vigentes.
