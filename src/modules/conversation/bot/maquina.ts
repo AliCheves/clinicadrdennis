@@ -297,8 +297,10 @@ function detalleCita(c: CitaProxima): Paso {
   ]);
 }
 
+// "lunes 4 de enero a la 1:00 p.m." / "a las 3:30 p.m."
 function cuando(fecha: Date): string {
-  return `${etiquetaDia(fecha).toLowerCase()} a las ${hora(fecha)}`;
+  const h = hora(fecha);
+  return `${etiquetaDia(fecha).toLowerCase()} ${h.startsWith("1:") ? "a la" : "a las"} ${h}`;
 }
 
 async function citaDelContexto(ctx: ContextoBot, srv: Servicios): Promise<CitaProxima | null> {

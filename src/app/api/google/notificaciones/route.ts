@@ -7,8 +7,6 @@ import { createServiceSupabase, getServiceConfig } from "@/lib/supabase/servicio
 import { sincronizarCalendario } from "@/modules/agenda";
 import { avisoValido, calendarioDisponible, leerEstadoSync } from "@/modules/sync";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(request: Request) {
   const cal = calendarioDisponible();
   const secreto = cronSecret();

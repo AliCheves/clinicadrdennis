@@ -16,7 +16,8 @@
     "db:test": "supabase test db",
     "db:seed:demo": "ALLOW_DEMO_SEED=1 node --env-file=.env.local --import tsx scripts/seed-demo.ts",
     "db:demo": "supabase db reset && npm run db:seed:demo",
-    "test:e2e:panel": "playwright test -c playwright.panel.config.ts"
+    "test:e2e:panel": "playwright test -c playwright.panel.config.ts",
+    "test:integracion": "vitest run -c vitest.integracion.config.mts"
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",

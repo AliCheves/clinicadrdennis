@@ -4,7 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase";
-import { ESTADOS_CASO, asignarCaso, cambiarEstadoCaso, type EstadoCaso } from "@/modules/conversation";
+import { panel } from "@/config/content/panel";
+import { getWhatsAppConfig } from "@/lib/whatsapp";
+import {
+  ESTADOS_CASO,
+  asignarCaso,
+  cambiarEstadoCaso,
+  devolverAlBot,
+  responderComoPersonal,
+  type EstadoCaso,
+} from "@/modules/conversation";
 import { revelarDui } from "@/modules/patients";
 
 export async function cerrarSesion() {
@@ -39,4 +48,30 @@ export async function verDui(_prev: EstadoDui, form: FormData): Promise<EstadoDu
   } catch {
     return { dui: null, error: "No se pudo obtener el DUI." };
   }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type EstadoRespuesta = { error: string | null; enviado: number };
+
+// Bandeja (fase-1-auditoria §6): responde con la sesión del usuario, así RLS aplica.
+export async function responderConversacion(prev: EstadoRespuesta, form: FormData): Promise<EstadoRespuesta> {
+  const staff = await requireStaff(["doctor", "secretaria"]);
+  const id = String(form.get("conversacionId") ?? "");
+  if (!UUID.test(id)) return { error: panel.conversaciones.errores.no_encontrada, enviado: prev.enviado };
+  const supabase = await createServerSupabase();
+  const r = await responderComoPersonal(supabase, getWhatsAppConfig(), id, staff.staffId, String(form.get("texto") ?? ""));
+  if (!r.ok) return { error: panel.conversaciones.errores[r.motivo], enviado: prev.enviado };
+  revalidatePath("/panel/conversaciones");
+  return { error: null, enviado: prev.enviado + 1 };
+}
+
+export async function devolverConversacion(form: FormData) {
+  await requireStaff(["doctor", "secretaria"]);
+  const id = String(form.get("conversacionId") ?? "");
+  if (!UUID.test(id)) return;
+  const supabase = await createServerSupabase();
+  await devolverAlBot(supabase, id);
+  revalidatePath("/panel/conversaciones");
+  revalidatePath("/panel/casos");
 }

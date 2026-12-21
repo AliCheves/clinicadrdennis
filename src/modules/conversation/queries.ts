@@ -74,6 +74,7 @@ export type ConversacionResumen = {
   necesitaPersona: boolean;
   actualizada: string;
   ultimoMensaje: string | null;
+  ultimoEntrante: string | null;
 };
 
 export type Mensaje = {
@@ -88,7 +89,7 @@ export type Mensaje = {
 export async function listarConversaciones(db: Db): Promise<ConversacionResumen[]> {
   const { data, error } = await db
     .from("conversations")
-    .select("id, wa_phone, needs_human, updated_at, patients(full_name), messages(body, created_at)")
+    .select("id, wa_phone, needs_human, updated_at, last_inbound_at, patients(full_name), messages(body, created_at)")
     .order("updated_at", { ascending: false })
     .order("created_at", { referencedTable: "messages", ascending: false })
     .limit(1, { referencedTable: "messages" });
@@ -100,6 +101,7 @@ export async function listarConversaciones(db: Db): Promise<ConversacionResumen[
     necesitaPersona: c.needs_human,
     actualizada: c.updated_at,
     ultimoMensaje: c.messages[0]?.body ?? null,
+    ultimoEntrante: c.last_inbound_at,
   }));
 }
 

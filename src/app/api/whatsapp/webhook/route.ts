@@ -7,8 +7,6 @@ import { createServiceSupabase, getServiceConfig } from "@/lib/supabase/servicio
 import { procesarMensaje, registrarEstados } from "@/modules/conversation";
 import { calendarioDisponible } from "@/modules/sync";
 
-export const dynamic = "force-dynamic";
-
 const noExiste = () => new Response("Not found", { status: 404 });
 
 function enlacePrivacidad(): string {

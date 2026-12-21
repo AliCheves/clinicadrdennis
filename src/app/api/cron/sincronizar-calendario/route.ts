@@ -4,8 +4,6 @@ import { createServiceSupabase, getServiceConfig } from "@/lib/supabase/servicio
 import { sincronizarCalendario } from "@/modules/agenda";
 import { calendarioDisponible } from "@/modules/sync";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(request: Request) {
   if (!cronAutorizado(request)) return new Response("Unauthorized", { status: 401 });
   const cal = calendarioDisponible();

@@ -84,14 +84,30 @@ export const panel = {
   },
   conversaciones: {
     titulo: "Conversaciones",
-    descripcion: "Vista previa de la bandeja de WhatsApp. Responder desde aquí llega con el asistente (Fase 1).",
+    descripcion: "Bandeja de WhatsApp del consultorio. Mientras usted responde una conversación, el asistente no contesta en ella.",
     vacio: "No hay conversaciones.",
     elegir: "Elige una conversación para ver los mensajes.",
     necesitaPersona: "Necesita atención",
     bot: "Asistente",
     paciente: "Paciente",
     sinPaciente: "Número sin paciente registrado",
-    soloLectura: "Solo lectura: todavía no se puede responder desde el panel.",
+    mensajeOmitido: "Dato personal: no se guarda en el historial.",
+    responder: "Responder",
+    escribir: "Escriba la respuesta",
+    enviar: "Enviar",
+    enviando: "Enviando…",
+    devolver: "Devolver al asistente",
+    devolverAyuda: "El asistente vuelve a contestar en esta conversación y se cierran sus casos abiertos.",
+    ventanaCerrada:
+      "Pasaron más de 24 horas desde el último mensaje del paciente. WhatsApp solo permite escribirle con una plantilla aprobada, que llega con los recordatorios.",
+    errores: {
+      vacio: "Escriba un mensaje.",
+      ventana_cerrada: "Pasaron más de 24 horas desde el último mensaje del paciente.",
+      sin_whatsapp: "WhatsApp todavía no está conectado.",
+      no_encontrada: "No se encontró la conversación.",
+      error_envio: "WhatsApp no aceptó el mensaje. Intente de nuevo.",
+      error: "No se pudo enviar el mensaje.",
+    },
   },
 } as const;
 

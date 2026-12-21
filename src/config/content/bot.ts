@@ -13,7 +13,7 @@ export const bot = {
   elegirPacienteBoton: "Elegir paciente",
   otraPersona: "Otra persona",
   yaTieneCita: (nombre: string, cuando: string) =>
-    `${nombre} ya tiene una cita el ${cuando}. Para cambiarla, elige "Mi cita" en el menú.`,
+    `${nombre} ya tiene una cita: ${cuando}\n\nPara cambiarla, elige "Mi cita" en el menú.`,
 
   consentimiento: (enlace: string) =>
     `Antes de agendar necesito unos datos del paciente: nombre, fecha de nacimiento, correo (opcional) y DUI. Los usamos solo para gestionar sus citas, como explica el aviso de privacidad: ${enlace}\n\n¿Aceptas?`,
@@ -23,8 +23,8 @@ export const bot = {
 
   pedirNombre: "Escribe el nombre completo del paciente (nombre y apellido).",
   nombreInvalido: "No pude leer el nombre. Escribe nombre y apellido, solo con letras.",
-  pedirNacimiento: "Escribe la fecha de nacimiento del paciente, así: 15/03/1980.",
-  nacimientoInvalido: "No pude leer la fecha. Escríbela con día, mes y año, así: 15/03/1980.",
+  pedirNacimiento: "Escribe la fecha de nacimiento del paciente con día, mes y año, por ejemplo 31/12/1975.",
+  nacimientoInvalido: "No pude leer la fecha. Escríbela con día, mes y año, por ejemplo 31/12/1975.",
   pedirCorreo: "Si el paciente tiene correo, escríbelo para enviarle también los recordatorios. Si no, toca el botón.",
   sinCorreo: "No tiene correo",
   correoInvalido: "Ese correo no parece válido. Escríbelo de nuevo o toca el botón.",
@@ -50,8 +50,8 @@ export const bot = {
   confirmarBotones: { si: "Confirmar", cambiar: "Cambiar hora" },
   horaOcupada: "Esa hora se acaba de ocupar. Elige otra.",
   agendada: (nombre: string, tipo: string, cuando: string) =>
-    `Listo, quedó agendada la cita de ${nombre} (${tipo}) el ${cuando}. Si necesitas cambiarla, escribe "menú" y elige "Mi cita".`,
-  reprogramada: (nombre: string, cuando: string) => `Listo, la cita de ${nombre} quedó para el ${cuando}.`,
+    `Listo, quedó agendada la cita de ${nombre} (${tipo}):\n${cuando}\n\nSi necesitas cambiarla, escribe "menú" y elige "Mi cita".`,
+  reprogramada: (nombre: string, cuando: string) => `Listo, la nueva cita de ${nombre} es el ${cuando}`,
   reservaError: "No pude confirmar la cita en este momento. Intenta de nuevo o habla con la clínica.",
 
   sinCitas: "No tienes citas próximas.",
