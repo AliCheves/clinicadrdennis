@@ -4,16 +4,19 @@ import { panel } from "@/config/content/panel";
 import { requireStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase";
 import { etiquetaFechaHora } from "@/modules/agenda";
-import { listarConversaciones, mensajesDe } from "@/modules/conversation";
+import { listarConversaciones, mensajesDe, ventanaAbierta } from "@/modules/conversation";
 import { formatearTelefono } from "@/modules/patients";
 import { Encabezado } from "../_components/encabezado";
 import { Insignia } from "../_components/insignia";
+import { devolverConversacion } from "../actions";
+import { Responder } from "./responder";
 
 export const metadata: Metadata = { title: panel.conversaciones.titulo };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Vista previa de solo lectura de la bandeja (ADR-0011, opción C). Responder llega en la Fase 1.
+// Bandeja de WhatsApp (ADR-0011 opción C, fase-1-auditoria §6): leer, responder dentro de la ventana
+// de 24 horas y devolver la conversación al asistente.
 export default async function ConversacionesPage({ searchParams }: PageProps<"/panel/conversaciones">) {
   await requireStaff(["doctor", "secretaria"]);
   const { c } = await searchParams;
@@ -57,9 +60,23 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
               <p className="px-4 py-6 text-texto-suave">{t.elegir}</p>
             ) : (
               <>
-                <header className="border-b border-borde px-4 py-3">
-                  <h2 className="font-titulo text-lg font-semibold">{actual.paciente ?? t.sinPaciente}</h2>
-                  <p className="text-sm tabular-nums text-texto-suave">{formatearTelefono(actual.telefono)}</p>
+                <header className="flex flex-wrap items-start justify-between gap-3 border-b border-borde px-4 py-3">
+                  <div>
+                    <h2 className="font-titulo text-lg font-semibold">{actual.paciente ?? t.sinPaciente}</h2>
+                    <p className="text-sm tabular-nums text-texto-suave">{formatearTelefono(actual.telefono)}</p>
+                  </div>
+                  {actual.necesitaPersona && (
+                    <form action={devolverConversacion}>
+                      <input type="hidden" name="conversacionId" value={actual.id} />
+                      <button
+                        type="submit"
+                        title={t.devolverAyuda}
+                        className="inline-flex min-h-11 items-center rounded-lg border border-borde bg-superficie px-3 text-sm font-bold hover:border-acento hover:text-acento"
+                      >
+                        {t.devolver}
+                      </button>
+                    </form>
+                  )}
                 </header>
                 <ol className="space-y-3 px-4 py-4">
                   {mensajes.map((m) => (
@@ -72,13 +89,21 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
                         <p className="text-xs font-bold">
                           {m.direccion === "in" ? t.paciente : (m.enviadoPor ?? t.bot)}
                         </p>
-                        <p className="break-words whitespace-pre-line">{m.texto}</p>
+                        {m.texto !== null ? (
+                          <p className="break-words whitespace-pre-line">{m.texto}</p>
+                        ) : (
+                          <p className="text-sm italic opacity-80">{t.mensajeOmitido}</p>
+                        )}
                         <p className="mt-1 text-right text-xs opacity-80">{etiquetaFechaHora(m.fecha)}</p>
                       </div>
                     </li>
                   ))}
                 </ol>
-                <p className="border-t border-borde px-4 py-3 text-sm text-texto-suave">{t.soloLectura}</p>
+                {ventanaAbierta(actual.ultimoEntrante) ? (
+                  <Responder conversacionId={actual.id} />
+                ) : (
+                  <p className="border-t border-borde px-4 py-3 text-sm text-texto-suave">{t.ventanaCerrada}</p>
+                )}
               </>
             )}
           </section>

@@ -1,8 +1,8 @@
 ---
 title: Integración con WhatsApp (Meta Cloud API)
-status: planificado
+status: en-curso
 scope: src/lib/whatsapp/, src/modules/conversation/, src/app/api/whatsapp/
-last_updated: 2026-12-01
+last_updated: 2026-12-21
 verified_commit: n/a
 ---
 
@@ -11,6 +11,18 @@ verified_commit: n/a
 El bot usa la API de WhatsApp Cloud de Meta directamente, sin intermediario ([[0005-whatsapp-cloud-api-directo]]). Recibe mensajes por un webhook, responde con botones y listas (bot determinista, [[0004-bot-determinista-sin-ia]]) y envía recordatorios con plantillas aprobadas por Meta.
 
 ---
+
+## Implementado en la Fase 1 (2026-12-21)
+
+Probado con pruebas unitarias y contra Supabase local; todavía sin conexión a Meta ([[runbook-activar-bot]]).
+
+- `src/lib/whatsapp/`: firma `X-Hub-Signature-256` en tiempo constante (`firma.ts`), lectura del webhook (`entrada.ts`), mensajes de texto, botones y listas con los límites de Meta (`salida.ts`) y envío (`cliente.ts`). Los errores de Meta no repiten el contenido del mensaje.
+- `src/app/api/whatsapp/webhook/route.ts`: `GET` de verificación y `POST` firmado; responde 200 y procesa con `after()`. Sin variables responde 404.
+- `src/modules/conversation/bot/maquina.ts`: máquina de estados pura ([[fase-1-auditoria]] §3). Textos en `src/config/content/bot.ts`.
+- `src/modules/conversation/procesar.ts`: registra el mensaje (idempotente), aplica las barreras `BOT_ENABLED` y `WHATSAPP_TEST_NUMBERS`, respeta la pausa de la secretaria, corre la máquina, guarda el estado y envía.
+- El texto de los pasos de fecha de nacimiento y DUI no se guarda en `messages.body`; el DUI se cifra al recibirlo y nunca entra a `conversations.context`.
+- Bandeja: [[panel]] § `/panel/conversaciones`.
+- Pendiente: plantillas y aviso a la secretaria por WhatsApp (`aviso_caso_pendiente`), que necesitan plantillas aprobadas (Fase 2). Hoy el caso aparece en el panel.
 
 ## Estado de la cuenta (2026-10-20)
 

@@ -2,8 +2,8 @@
 title: Módulos del monolito
 status: en-curso
 scope: src/modules/
-last_updated: 2026-11-25
-verified_commit: 7755854
+last_updated: 2026-12-21
+verified_commit: n/a
 ---
 
 # Módulos del monolito
@@ -16,11 +16,11 @@ El sistema es un monolito modular ([[0001-monolito-modular]]): un solo código b
 
 | Módulo | Qué hace | Tablas propias | Estado |
 |---|---|---|---|
-| `conversation` | Recibe el webhook de WhatsApp, lleva la máquina de estados del chat, envía mensajes, crea casos pendientes y alimenta la bandeja de respuestas de la secretaria ([[0011-numero-whatsapp-coexistencia]]) | `conversations`, `messages`, `handoff_requests` | en-curso: lectura de casos y conversaciones, asignar y cambiar estado ([[panel]]) |
-| `agenda` | Reglas de disponibilidad, cálculo de huecos, reservar, reprogramar, cancelar | `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` | en-curso: fechas en hora local, semana, franjas y lectura de citas ([[panel]]) |
-| `patients` | Pacientes, consentimiento, cifrado y búsqueda por DUI | `patients` | en-curso: búsqueda, ficha y DUI revelado con auditoría ([[panel]]) |
+| `conversation` | Recibe el webhook de WhatsApp, lleva la máquina de estados del chat, envía mensajes, crea casos pendientes y alimenta la bandeja de respuestas de la secretaria ([[0011-numero-whatsapp-coexistencia]]) | `conversations`, `messages`, `handoff_requests` | en-curso: máquina de estados del bot (`bot/maquina.ts`), proceso del webhook (`procesar.ts`), bandeja (`bandeja.ts`), casos ([[whatsapp-integration]]) |
+| `agenda` | Reglas de disponibilidad, cálculo de huecos, reservar, reprogramar, cancelar | `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` | en-curso: horas libres (`disponibilidad.ts`), reglas de 14 días y 24 horas (`reglas.ts`), reserva del bot, cancelación y cambios desde Calendar (`reservas.ts`) |
+| `patients` | Pacientes, consentimiento, cifrado y búsqueda por DUI | `patients` | en-curso: búsqueda, ficha, DUI revelado con auditoría, alta desde el bot con DUI cifrado (`registro.ts`) |
 | `reminders` | Programa y envía recordatorios por WhatsApp y correo, con idempotencia | `reminders` | planificado |
-| `sync` | Sincronización en dos vías con Google Calendar | `calendar_sync_state` | planificado |
+| `sync` | Sincronización en dos vías con Google Calendar | `calendar_sync_state` | en-curso: lectura de títulos, cambios normalizados, estado y canal de avisos ([[google-calendar-sync]]) |
 | (transversal) | Personal del panel y auditoría | `staff_users`, `audit_log` | planificado |
 
 ## Fronteras
@@ -42,7 +42,8 @@ reminders ──► conversation (solo para enviar plantillas)
 
 ## Notas
 
-- Desde la Fase 0 cada módulo tiene su puerta `src/modules/<módulo>/index.ts`, vacía (`export {};`). Todavía no hay lógica.
+- `reminders` sigue vacío hasta la Fase 2.
+- `sync` no importa `agenda` (evita el ciclo): entrega cambios normalizados y `agenda` los escribe. El estado de la sincronización y el canal de avisos son de `sync`.
 - Cuando un módulo se implemente, cada uno recibe su propio documento con el esquema de [[CONVENTIONS]] y esta tabla se actualiza.
 
 ## Conexiones

@@ -126,6 +126,10 @@ jobs:
 
       - run: npm run test:e2e:panel
 
+      # Al final: la semilla de demo se niega a correr si ya hay pacientes en la base.
+      - name: Pruebas de integración del bot (Supabase local)
+        run: npm run test:integracion
+
       - name: Reporte de Playwright del panel
         if: failure()
         uses: actions/upload-artifact@v4

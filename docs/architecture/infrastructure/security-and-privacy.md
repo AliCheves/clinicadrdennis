@@ -2,7 +2,7 @@
 title: Seguridad y privacidad
 status: en-curso
 scope: src/lib/crypto/, RLS, manejo de secretos, retención
-last_updated: 2026-11-25
+last_updated: 2026-12-21
 verified_commit: 7755854
 ---
 
@@ -31,7 +31,8 @@ El sistema guarda datos personales de pacientes de un consultorio médico. Este 
   - La columna `dui_encrypted` no se puede leer con `SELECT` por nadie del lado del cliente.
   - El doctor la obtiene con `doctor_get_dui()`, que registra `dui_revelado` en `audit_log` en la misma transacción.
   - La secretaria solo ve "Registrado" o "No registrado" (decisión D3).
-- Pedir consentimiento explícito en el primer mensaje y guardar `consent_at` y `consent_text_version`.
+- Pedir consentimiento explícito en el primer mensaje y guardar `consent_at` y `consent_text_version`. **Implementado (Fase 1):** el bot muestra el enlace al aviso de privacidad y pide "Acepto" antes de cualquier dato; versión `privacidad-2026-10-20`.
+- **Implementado (Fase 1):** el texto de los pasos de fecha de nacimiento y DUI no se guarda en `messages.body`; el DUI se cifra al recibirlo, nunca entra a `conversations.context` y el navegador no puede sobrescribirlo (`UPDATE` revocado). Un DUI repetido no se vincula al registro existente: pasa a la secretaria.
 - Registrar en `audit_log` cada lectura de DUI y cada exportación o cambio sobre datos de pacientes.
 - Exigir autenticación en dos pasos para el doctor y la secretaria. **Pendiente:** TOTP de Supabase Auth, obligatorio antes de la Fase 3 (datos reales); decisión D2. En la Fase 0.5 hay login con correo y contraseña y verificación del rol en el servidor.
 
