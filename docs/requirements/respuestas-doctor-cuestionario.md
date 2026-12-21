@@ -2,7 +2,7 @@
 title: Respuestas del doctor al cuestionario
 status: implementado
 scope: requisitos del consultorio; norma para toda decisión de arquitectura
-last_updated: 2026-12-01
+last_updated: 2026-12-21
 fuente: PDF "Preguntas Dr. Denis" contestado por el Dr. Dennis René Flores
 ---
 
@@ -60,7 +60,7 @@ Pedidos nuevos:
 
 ## Puntos abiertos y contradicciones
 
-1. **Capacidad.** Con citas de 30 minutos los horarios dan 35 espacios por semana (lunes 9, miércoles 5, jueves 5, viernes 9, sábado 7) y el doctor reporta 44 pacientes. Hay que saber si los controles duran menos de 30 minutos o si atiende más de un paciente por franja (`slot_capacity`).
+1. **Capacidad.** Cerrado el 2026-12-21 por [[0016-franja-nominal-de-30-minutos]]: la franja de 30 minutos es nominal. Contexto original: con citas de 30 minutos los horarios dan 35 espacios por semana (lunes 9, miércoles 5, jueves 5, viernes 9, sábado 7) y el doctor reporta 44 pacientes. Hay que saber si los controles duran menos de 30 minutos o si atiende más de un paciente por franja (`slot_capacity`).
 2. **Plazo.** Marcó "1 a 2 semanas" y escribió que no tiene prisa. El plan del proyecto estima unas 4 semanas para el bot con recordatorios y unas 7 con panel y piloto. Hay que acordar el plazo con él.
 3. **Costos.** Marcó mantenerlos bajos y escribió "lo que se necesite". Presentar el estimado mensual antes de contratar planes de pago.
 4. **Número de WhatsApp.** "El mismo personal" no aclara si es su número personal o una línea del consultorio. Confirmarlo antes de pasarlo a Business o a la API.

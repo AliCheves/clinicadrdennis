@@ -2,7 +2,7 @@
 title: Bitácora del proyecto
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-12-01
+last_updated: 2026-12-21
 ---
 
 # Bitácora del proyecto
@@ -19,6 +19,12 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 ```
 
 ---
+
+## 2026-12-21 — Fase 0.5 fusionada y franja nominal
+
+- PR #6 (Fase 0.5) revisado y fusionado en `main`, con los cuatro chequeos de CI en verde. Las decisiones D1 a D8 de [[fase-0-5-auditoria]] quedan vigentes.
+- Capacidad: Alí confirma que las consultas duran más o menos según el paciente. La franja de 30 minutos es nominal y la secretaria puede sobreagendar en Calendar ([[0016-franja-nominal-de-30-minutos]]).
+- Enlaces: [[0016-franja-nominal-de-30-minutos]] [[respuestas-doctor-cuestionario]]
 
 ## 2026-12-01 — Pulida visual del panel
 
