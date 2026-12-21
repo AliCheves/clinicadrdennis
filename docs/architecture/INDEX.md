@@ -2,7 +2,7 @@
 title: Vault de arquitectura — Índice maestro
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-12-01
+last_updated: 2026-12-21
 verified_commit: n/a
 ---
 
@@ -157,14 +157,13 @@ TRANSVERSAL
 |---|---|---|
 | Cita hecha a mano sin teléfono: no recibe recordatorios | Abierto: se mitiga con el formato del título y el panel "sin vincular" | [[google-calendar-sync]] |
 | Registrar el número real en la API lo saca de la app de WhatsApp | Decidido: coexistencia como meta (requiere Tech Provider y App Review); respaldo opción C con corte planificado. Nada se registra hasta que el webhook y la bandeja estén listos | [[0015-coexistencia-bot-y-celular]] |
-| Horarios y pacientes por día no cuadran con citas de 30 min (35 espacios por semana frente a 44 pacientes) | Abierto: preguntar al doctor | [[respuestas-doctor-cuestionario]] |
+| Horarios y pacientes por día no cuadran con citas de 30 min (35 espacios por semana frente a 44 pacientes) | Cerrado: la franja es nominal y la secretaria sobreagenda a mano | [[0016-franja-nominal-de-30-minutos]] |
 | Verificación de Meta Business y aprobación de plantillas toman días | Abierto | [[runbook-meta-whatsapp-setup]] |
 | El doctor marcó "1 a 2 semanas" para la primera versión; el plan estima unas 4 semanas para el bot | Abierto: acordar el plazo | [[respuestas-doctor-cuestionario]] |
 | No está confirmado si el número es personal del doctor o una línea del consultorio | Abierto: confirmar antes de migrarlo | [[respuestas-doctor-cuestionario]] |
 | No está confirmado que exista un Excel de pacientes; los datos anteriores están en papel | Abierto | [[respuestas-doctor-cuestionario]] |
 | Datos personales y DUI | Abierto: validación legal pendiente | [[security-and-privacy]] |
 | Autenticación en dos pasos no implementada | Abierto: obligatoria antes de la Fase 3 (datos reales) | [[panel]] |
-| Capacidad de 35 franjas frente a 44 pacientes | Abierto: `slot_capacity = 1` provisional; se pregunta al doctor | [[guion-demo-doctor]] |
 | iCloud desaloja archivos del repositorio y cuelga las herramientas | Mitigado: ver la nota en [[testing-local-supabase]]; conviene sacar el repo de iCloud | [[testing-local-supabase]] |
 
 ---
