@@ -1,4 +1,4 @@
-// Puerta única del módulo conversation (ADR-0001): casos pendientes y bandeja de WhatsApp.
+// Puerta única del módulo conversation (ADR-0001): bot de WhatsApp, casos pendientes y bandeja.
 export {
   ESTADOS_CASO,
   asignarCaso,
@@ -13,3 +13,6 @@ export {
   type Mensaje,
   type Personal,
 } from "./queries";
+export { avanzar, bienvenida, esEstadoBot, type ContextoBot, type EstadoBot, type Paso, type Servicios } from "./bot/maquina";
+export { crearServicios, procesarMensaje, registrarEstados, type Dependencias, type Enviar, type ResultadoProceso } from "./procesar";
+export { VENTANA_HORAS, devolverAlBot, responderComoPersonal, ventanaAbierta, type ResultadoRespuesta } from "./bandeja";

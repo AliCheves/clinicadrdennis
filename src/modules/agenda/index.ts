@@ -1,4 +1,4 @@
-// Puerta única del módulo agenda (ADR-0001): horario, franjas y citas.
+// Puerta única del módulo agenda (ADR-0001): horario, franjas, disponibilidad y citas.
 export {
   CLINIC_TZ,
   claveDia,
@@ -28,3 +28,29 @@ export {
   type Franja,
   type ReglaHorario,
 } from "./queries";
+export {
+  diasConHorasLibres,
+  franjasDelDia,
+  horaSigueLibre,
+  seTraslapan,
+  type DiaLibre,
+  type HoraLibre,
+  type Intervalo,
+  type ReglaDisponible,
+} from "./disponibilidad";
+export { ANTICIPACION_MIN_MINUTOS, AVISO_CAMBIO_HORAS, DIAS_ADELANTE, puedeCambiar } from "./reglas";
+export {
+  CalendarioNoConfigurado,
+  aplicarCambiosDeCalendario,
+  cancelarCita,
+  horasLibresParaBot,
+  proximasCitas,
+  reservarParaBot,
+  sincronizarCalendario,
+  tiposDeCita,
+  type CitaProxima,
+  type ReservaBot,
+  type ResultadoReserva,
+  type ResumenSync,
+  type TipoDeCita,
+} from "./reservas";

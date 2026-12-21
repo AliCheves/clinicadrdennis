@@ -9,3 +9,14 @@ export {
   type FichaPaciente,
   type PacienteResumen,
 } from "./queries";
+export {
+  pacientesPorTelefono,
+  registrarPaciente,
+  validarCorreo,
+  validarDui,
+  validarNacimiento,
+  validarNombre,
+  type NuevoPaciente,
+  type PacienteDeTelefono,
+  type ResultadoAlta,
+} from "./registro";

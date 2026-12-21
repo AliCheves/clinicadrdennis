@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"conversations": {
                   Row: {
-                    "context": NonNullable<Json>,"id": string,"last_inbound_at": string | null,"needs_human": boolean,"patient_id": string | null,"state": string,"updated_at": string,"wa_phone": string
+                    "context": NonNullable<Json>,"id": string,"last_inbound_at": string | null,"needs_human": boolean,"patient_id": string | null,"paused_at": string | null,"state": string,"updated_at": string,"wa_phone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "context"?: NonNullable<Json>,"id"?: string,"last_inbound_at"?: string | null,"needs_human"?: boolean,"patient_id"?: string | null,"state"?: string,"updated_at"?: string,"wa_phone": string
+                    "context"?: NonNullable<Json>,"id"?: string,"last_inbound_at"?: string | null,"needs_human"?: boolean,"patient_id"?: string | null,"paused_at"?: string | null,"state"?: string,"updated_at"?: string,"wa_phone": string
                   }
                   Update: {
-                    "context"?: NonNullable<Json>,"id"?: string,"last_inbound_at"?: string | null,"needs_human"?: boolean,"patient_id"?: string | null,"state"?: string,"updated_at"?: string,"wa_phone"?: string
+                    "context"?: NonNullable<Json>,"id"?: string,"last_inbound_at"?: string | null,"needs_human"?: boolean,"patient_id"?: string | null,"paused_at"?: string | null,"state"?: string,"updated_at"?: string,"wa_phone"?: string
                   }
                   Relationships: [
                     {
@@ -256,6 +256,9 @@ isOneToOne: false
                            },
 "log_audit":
 { Args: { "p_action": string,"p_detail"?: Json,"p_entity": string,"p_entity_id": string }; Returns: undefined
+                           },
+"reservar_cita_bot":
+{ Args: { "p_ends_at": string,"p_patient_id": string,"p_starts_at": string,"p_type_id": number }; Returns: string
                            }
           }
           Enums: {
