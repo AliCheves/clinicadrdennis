@@ -2,7 +2,7 @@
 title: Integración con WhatsApp (Meta Cloud API)
 status: planificado
 scope: src/lib/whatsapp/, src/modules/conversation/, src/app/api/whatsapp/
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 verified_commit: n/a
 ---
 
@@ -22,7 +22,7 @@ El bot usa la API de WhatsApp Cloud de Meta directamente, sin intermediario ([[0
 | App de desarrollador con producto WhatsApp | Pendiente |
 | Verificación de Meta Business | Pendiente (toma días) |
 | Método de pago | Pendiente |
-| Número del consultorio | Línea del consultorio, no el número personal del doctor. En la app WhatsApp Business desde octubre de 2026 y en uso diario. **No registrado en la API**: pasará solo a la Cloud API cuando el webhook y la bandeja del panel estén listos ([[0011-numero-whatsapp-coexistencia]], opción C) |
+| Número del consultorio | Línea del consultorio, no el número personal del doctor. En la app WhatsApp Business desde octubre de 2026 y en uso diario. **No registrado en la API.** Meta: coexistencia, con el número en la app del celular y en la Cloud API, por Embedded Signup como Tech Provider ([[0015-coexistencia-bot-y-celular]]). Respaldo: solo Cloud API con la bandeja del panel ([[0011-numero-whatsapp-coexistencia]], opción C) |
 | Plantillas | Pendientes (nombres propuestos abajo) |
 | Webhook | Pendiente; se configura cuando exista un backend desplegado |
 
@@ -108,3 +108,4 @@ Reglas: sin información clínica, sin nombre de la especialidad del paciente ni
 - [[0004-bot-determinista-sin-ia]]
 - [[0005-whatsapp-cloud-api-directo]]
 - [[0011-numero-whatsapp-coexistencia]]
+- [[0015-coexistencia-bot-y-celular]]

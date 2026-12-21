@@ -2,12 +2,12 @@
 title: ADR-0011 — Qué hacer con el número de WhatsApp del consultorio
 status: aceptado
 fecha: 2026-10-20
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 ---
 
 # ADR-0011 — Qué hacer con el número de WhatsApp del consultorio
 
-**Estado:** Aceptado el 2026-11-25 por Alí (opción C)
+**Estado:** Aceptado el 2026-11-25 por Alí (opción C). **Reemplazado en parte el 2026-12-01 por [[0015-coexistencia-bot-y-celular]]:** la meta es la coexistencia y la opción C queda como respaldo.
 
 ## Contexto
 
@@ -60,6 +60,8 @@ Momento del registro:
 Se puede reabrir con un ADR nuevo si la bandeja resulta insuficiente.
 
 ## Conexiones
+
+- [[0015-coexistencia-bot-y-celular]]
 
 - [[0005-whatsapp-cloud-api-directo]]
 - [[fase-0-cimientos]]

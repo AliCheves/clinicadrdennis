@@ -2,7 +2,7 @@
 title: Entornos y registro de cuentas
 status: en-curso
 scope: cuentas y servicios externos del proyecto
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 verified_commit: n/a
 ---
 
@@ -19,7 +19,7 @@ Registro de cada cuenta o servicio, de quién es y en qué estado está. Las cue
 | Portafolio de negocio de Meta | Dr. Dennis René Flores | Doctor; Alí pendiente | Creado 2026-10-20. Business ID 1671046891334842. Perfil completo (nombre legal, dirección y sitio web) desde 2026-11-25; sin verificar | Cuenta de Facebook del doctor | En Meta figura "Clinica de Reumatologia Dr. Dennis Flores", sin tildes. Falta alinear el nombre legal con los documentos |
 | App de Meta (WhatsApp) | Portafolio del doctor | Alí | Creada 2026-11-25: "Citas Consultorio Dr Flores", App ID 1517454403604135, modo desarrollo, caso de uso WhatsApp Business Messaging, conectada al portafolio | `WHATSAPP_APP_SECRET` en el host (todavía no se ha generado ni copiado) | Creada con el MCP `meta-devtools`. Correo de contacto: el de Alí. Sin número, webhook ni usuario del sistema todavía |
 | Cuenta de WhatsApp Business | Portafolio del doctor | — | Pendiente | — | Ver [[whatsapp-integration]] |
-| Número del consultorio | Doctor | — | Línea del consultorio (no personal). En la app WhatsApp Business desde octubre de 2026; no registrado en la API | SIM del consultorio | Pasa solo a la Cloud API el día del corte, con la bandeja del panel lista ([[0011-numero-whatsapp-coexistencia]]) |
+| Número del consultorio | Doctor | — | Línea del consultorio (no personal). En la app WhatsApp Business desde octubre de 2026; no registrado en la API | SIM del consultorio | Meta: coexistencia (app del celular y Cloud API) cuando la app sea Tech Provider; respaldo: solo Cloud API con la bandeja del panel ([[0015-coexistencia-bot-y-celular]]) |
 | Usuario del sistema de Meta | Portafolio del doctor | Alí | Pendiente | Gestor de contraseñas y `WHATSAPP_ACCESS_TOKEN` en el host | Rotación: [[runbook-rotar-token]] |
 | Google (calendario) | Doctor | Doctor; secretaria y Alí con edición | Por confirmar cuenta y dueño | `GOOGLE_REFRESH_TOKEN` en el host | Ver [[google-calendar-sync]] |
 | Supabase | Doctor | Alí | Pendiente | Variables del host y gestor | Elegir región y plan |
