@@ -44,7 +44,7 @@ Cada fusión a `main` despliega sola.
 - [ ] Ver el código fuente de la página y confirmar que tiene `<meta name="robots" content="noindex, nofollow">` mientras falten datos.
 - [ ] En **Settings → Analytics / Speed Insights**: dejarlos **apagados** (la landing promete no usar analítica).
 - [ ] Anotar la URL en [[environments-and-accounts]] (fila "Hosting de la aplicación") y en [[runbook-meta-whatsapp-setup]].
-- [ ] **No sirve la URL `*.vercel.app` para verificar el negocio** (Meta la rechazó el 2026-12-28): hace falta dominio propio, [[runbook-activar-bot]] § 0. Con el dominio, usar la URL en Meta: "Editar información del negocio" → sitio web. La política de privacidad es `https://<dominio>/privacidad`.
+- [ ] **No sirve la URL `*.vercel.app` para verificar el negocio** (Meta la rechazó el 2026-12-28): hace falta dominio propio, [[runbook-activar-bot]] § 0. Con el dominio, usar la URL en Meta: "Editar información del negocio" → sitio web. La política de privacidad es `https://drdennisflores.com/privacidad`.
 - [ ] Entrada en [[CHANGELOG]].
 
 ## Más adelante
