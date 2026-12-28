@@ -198,20 +198,92 @@ export async function cancelarCita(db: Db, cal: CalendarClient | null, citaId: s
   return !e2;
 }
 
+// El paciente confirmó que asistirá. Confirmar dos veces no cambia nada.
+export async function confirmarCita(db: Db, citaId: string, ahora: Date = new Date()): Promise<boolean> {
+  const { error } = await db
+    .from("appointments")
+    .update({ status: "confirmada", confirmed_at: ahora.toISOString() })
+    .eq("id", citaId)
+    .eq("status", "programada");
+  if (error) return false;
+  const { data } = await db.from("appointments").select("status").eq("id", citaId).maybeSingle();
+  return data?.status === "confirmada";
+}
+
+// Lo que `reminders` necesita de una cita vinculada a un paciente.
+export type CitaParaAviso = {
+  id: string;
+  estado: Enums["appointment_status"];
+  activa: boolean;
+  inicio: Date;
+  creada: Date;
+  pacienteId: string;
+  nombre: string;
+  telefono: string;
+  correo: string | null;
+};
+
+const COLUMNAS_AVISO = "id, status, starts_at, created_at, patients!inner(id, full_name, phone_e164, email)";
+
+function aCitaParaAviso(c: {
+  id: string;
+  status: Enums["appointment_status"];
+  starts_at: string;
+  created_at: string;
+  patients: { id: string; full_name: string; phone_e164: string; email: string | null };
+}): CitaParaAviso {
+  return {
+    id: c.id,
+    estado: c.status,
+    activa: c.status === "programada" || c.status === "confirmada",
+    inicio: new Date(c.starts_at),
+    creada: new Date(c.created_at),
+    pacienteId: c.patients.id,
+    nombre: c.patients.full_name,
+    telefono: c.patients.phone_e164,
+    correo: c.patients.email,
+  };
+}
+
+export async function citasParaRecordar(db: Db, desde: Date, hasta: Date): Promise<CitaParaAviso[]> {
+  const { data, error } = await db
+    .from("appointments")
+    .select(COLUMNAS_AVISO)
+    .in("status", ["programada", "confirmada"])
+    .gt("starts_at", desde.toISOString())
+    .lt("starts_at", hasta.toISOString())
+    .order("starts_at");
+  if (error) throw new Error("No se pudieron leer las citas por recordar");
+  return data.map(aCitaParaAviso);
+}
+
+export async function citaParaAviso(db: Db, citaId: string): Promise<CitaParaAviso | null> {
+  const { data, error } = await db.from("appointments").select(COLUMNAS_AVISO).eq("id", citaId).maybeSingle();
+  if (error) throw new Error("No se pudo leer la cita");
+  return data ? aCitaParaAviso(data) : null;
+}
+
 // --- Cambios que llegan de Google Calendar (google-calendar-sync § Flujos) ---
 
 export type ResumenSync = { creadas: number; actualizadas: number; canceladas: number; sinVincular: number };
 
-type CitaExistente = { id: string; status: Enums["appointment_status"]; starts_at: string; ends_at: string; google_etag: string | null };
+type CitaExistente = { id: string; patient_id: string | null; type_id: number | null; status: Enums["appointment_status"]; starts_at: string; ends_at: string; google_etag: string | null };
 
 async function buscarCita(db: Db, eventId: string, appointmentId: string | null): Promise<CitaExistente | null> {
-  const columnas = "id, status, starts_at, ends_at, google_etag";
+  const columnas = "id, patient_id, type_id, status, starts_at, ends_at, google_etag";
   if (appointmentId && /^[0-9a-f-]{36}$/i.test(appointmentId)) {
     const { data } = await db.from("appointments").select(columnas).eq("id", appointmentId).maybeSingle();
     if (data) return data;
   }
   const { data } = await db.from("appointments").select(columnas).eq("google_event_id", eventId).maybeSingle();
   return data ?? null;
+}
+
+// Paciente de un evento hecho a mano: solo si el teléfono del título corresponde a uno solo.
+async function pacienteDelTitulo(db: Db, telefono: string | null): Promise<string | null> {
+  if (!telefono) return null;
+  const candidatos = await pacientesPorTelefono(db, telefono);
+  return candidatos.length === 1 ? candidatos[0].id : null;
 }
 
 export async function aplicarCambiosDeCalendario(db: Db, cambios: CambioDeCalendario[]): Promise<ResumenSync> {
@@ -233,7 +305,9 @@ export async function aplicarCambiosDeCalendario(db: Db, cambios: CambioDeCalend
       continue;
     }
 
+    const tipo = tipos.find((t) => t.codigo === cambio.interpretado.tipo) ?? null;
     if (existente) {
+      const cambioDeHora = new Date(existente.starts_at).getTime() !== cambio.inicio.getTime();
       const movida =
         new Date(existente.starts_at).getTime() !== cambio.inicio.getTime() ||
         new Date(existente.ends_at).getTime() !== cambio.fin.getTime();
@@ -246,6 +320,15 @@ export async function aplicarCambiosDeCalendario(db: Db, cambios: CambioDeCalend
             google_event_id: cambio.eventId,
             google_etag: cambio.etag,
             calendar_title: cambio.titulo,
+            // La secretaria corrigió el título de una cita sin vincular.
+            ...(existente.patient_id
+              ? {}
+              : {
+                  patient_id: await pacienteDelTitulo(db, cambio.interpretado.telefono),
+                  type_id: existente.type_id ?? tipo?.id ?? null,
+                }),
+            // El paciente confirmó otra hora: se le vuelve a preguntar.
+            ...(cambioDeHora && existente.status === "confirmada" ? { status: "programada" as const, confirmed_at: null } : {}),
           })
           .eq("id", existente.id);
         resumen.actualizadas++;
@@ -254,12 +337,7 @@ export async function aplicarCambiosDeCalendario(db: Db, cambios: CambioDeCalend
     }
 
     // Evento nuevo hecho a mano: se vincula si el teléfono corresponde a un solo paciente.
-    let pacienteId: string | null = null;
-    if (cambio.interpretado.telefono) {
-      const candidatos = await pacientesPorTelefono(db, cambio.interpretado.telefono);
-      if (candidatos.length === 1) pacienteId = candidatos[0].id;
-    }
-    const tipo = tipos.find((t) => t.codigo === cambio.interpretado.tipo) ?? null;
+    const pacienteId = await pacienteDelTitulo(db, cambio.interpretado.telefono);
     const { error } = await db.from("appointments").insert({
       patient_id: pacienteId,
       type_id: tipo?.id ?? null,

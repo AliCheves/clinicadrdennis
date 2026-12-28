@@ -13,6 +13,7 @@ export {
   type Mensaje,
   type Personal,
 } from "./queries";
+export { abrirCasoDeTelefono, registrarPlantilla } from "./casos";
 export { avanzar, bienvenida, esEstadoBot, type ContextoBot, type EstadoBot, type Paso, type Servicios } from "./bot/maquina";
 export { crearServicios, procesarMensaje, registrarEstados, type Dependencias, type Enviar, type ResultadoProceso } from "./procesar";
 export { VENTANA_HORAS, devolverAlBot, responderComoPersonal, ventanaAbierta, type ResultadoRespuesta } from "./bandeja";

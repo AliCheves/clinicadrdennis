@@ -66,6 +66,10 @@ export const bot = {
   cancelada: "La cita quedó cancelada. Si quieres otra, escribe \"menú\".",
   cancelacionError: "No pude cancelar la cita. Ya avisé a la clínica para que te ayude.",
 
+  confirmada: (nombre: string, cuando: string) => `Gracias, quedó confirmada la cita de ${nombre}: ${cuando}`,
+  confirmacionError: "No pude registrar la confirmación en este momento. Intenta de nuevo más tarde.",
+  citaNoVigente: "Esa cita ya cambió o ya no está activa.",
+
   conClinica: "Listo, avisé a la clínica. Te responderán por este mismo chat en horario de atención.",
   noEntendi: "No entendí tu mensaje. Usa los botones, por favor.",
   soloTexto: "Por ahora solo puedo leer texto y botones.",
@@ -81,3 +85,7 @@ export const motivosCaso = {
   reprogramacionIncompleta: "Se agendó la nueva cita pero no se pudo cancelar la anterior",
   sinConsentimiento: "El paciente no aceptó el aviso de privacidad",
 } as const;
+
+// Lleva nombre y hora: un mismo teléfono puede tener varios pacientes y varias citas.
+export const motivoSinRespuesta = (nombre: string, cuando: string) =>
+  `Sin confirmar tras el recordatorio, conviene llamar: ${nombre}, ${cuando}`;
