@@ -42,7 +42,7 @@ Cada pasada del cron:
 
 1. **Programa** los recordatorios de las citas activas de los próximos 4 días (el correo solo si hay `email`). Horas: [[0017-horas-de-recordatorios]].
 2. **Reprograma** en la misma fila los de citas que cambiaron de hora (`cita_at` distinto de `starts_at`).
-3. **Envía** los vencidos, hasta 25 por pasada. `reclamar_recordatorio()` entrega uno a la vez y nunca el mismo a dos ejecuciones.
+3. **Envía** los vencidos, hasta 25 envíos por pasada; los omitidos no cuentan. `reclamar_recordatorio()` entrega uno a la vez y nunca el mismo a dos ejecuciones.
 4. **Revisa sin respuesta:** 24 horas después del recordatorio de dos días, si la cita sigue `programada`, abre un caso con el nombre y la hora. También si WhatsApp rechazó el envío.
 
 Al confirmar, la cita pasa a `confirmada` y se resuelve el caso "sin confirmar" de esa cita. La confirmación se registra aunque la secretaria tenga la conversación.

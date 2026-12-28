@@ -24,7 +24,7 @@ Recordar la cita dos días antes y el mismo día por WhatsApp y correo, recibir 
 
 ## Estado (2026-12-28)
 
-Implementada. Lint, tipos y build ✓. Vitest 83/83, pgTAP 40/40 e integración 14/14 contra Supabase local. Nada se conectó a Meta, Google ni Resend. Falta activar: [[runbook-activar-bot]].
+Implementada. Lint, tipos y build ✓. Vitest 83/83, pgTAP 40/40 e integración 15/15 contra Supabase local. Nada se conectó a Meta, Google ni Resend. Falta activar: [[runbook-activar-bot]].
 
 ## Conexiones
 

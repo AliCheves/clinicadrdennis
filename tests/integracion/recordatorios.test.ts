@@ -1,5 +1,5 @@
 // Recordatorios contra Supabase local, con WhatsApp, correo y reloj simulados. Datos ficticios.
-// Usa fechas de 2031 para que ninguna otra cita (ni la semilla de demostración) entre en la ventana.
+// Usa fechas de 2031: los recordatorios de la semilla de demostración quedan vencidos y se omiten.
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -178,6 +178,24 @@ describe("recordatorios contra Supabase local", () => {
     await pasada(new Date("2031-01-04T16:30:00Z"));
     expect(wa).toHaveLength(0);
     expect((await filas()).filter((f) => f.kind === "dos_dias").every((f) => f.status === "fallido")).toBe(true);
+  });
+});
+
+describe("atraso", () => {
+  it("muchos recordatorios vencidos no frenan a los vigentes", async () => {
+    const { data: p } = await db.from("patients").select("id").eq("phone_e164", `+${TEL}`).single();
+    const viejas = Array.from({ length: 30 }, (_, i) => ({
+      patient_id: p!.id,
+      starts_at: `2030-12-${String(i + 1).padStart(2, "0")}T19:00:00Z`,
+      ends_at: `2030-12-${String(i + 1).padStart(2, "0")}T19:30:00Z`,
+      source: "calendario_manual" as const,
+    }));
+    const { data: citas } = await db.from("appointments").insert(viejas).select("id, starts_at");
+    await db
+      .from("reminders")
+      .insert(citas!.map((c) => ({ appointment_id: c.id, channel: "whatsapp" as const, kind: "mismo_dia" as const, scheduled_for: c.starts_at, cita_at: c.starts_at })));
+    await pasada(DOS_DIAS);
+    expect(wa).toHaveLength(1);
   });
 });
 

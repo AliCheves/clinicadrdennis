@@ -27,7 +27,9 @@ export type ResumenRecordatorios = { programados: number; enviados: number; omit
 
 const TIPOS: TipoRecordatorio[] = ["dos_dias", "mismo_dia"];
 const DIAS_VENTANA = 4;
-const MAX_POR_PASADA = 25;
+const MAX_ENVIOS_POR_PASADA = 25;
+// Los omitidos no cuentan como envíos: un atraso de recordatorios vencidos no debe frenar a los vigentes.
+const MAX_REVISADOS_POR_PASADA = 500;
 const TOMADO_SIN_TERMINAR_MS = 15 * 60_000;
 
 export function recordatoriosActivos(env: Record<string, string | undefined> = process.env): boolean {
@@ -122,7 +124,8 @@ async function enviarVencidos(deps: DepsRecordatorios, ahora: Date, resumen: Res
     .lt("claimed_at", new Date(ahora.getTime() - TOMADO_SIN_TERMINAR_MS).toISOString());
   if (eViejos) fallar("no se pudieron cerrar los interrumpidos");
 
-  for (let i = 0; i < MAX_POR_PASADA; i++) {
+  let envios = 0;
+  for (let i = 0; i < MAX_REVISADOS_POR_PASADA && envios < MAX_ENVIOS_POR_PASADA; i++) {
     const { data, error } = await db.rpc("reclamar_recordatorio", { p_ahora: ahora.toISOString() });
     if (error) fallar("no se pudo tomar el siguiente");
     const r = data?.[0];
@@ -135,6 +138,7 @@ async function enviarVencidos(deps: DepsRecordatorios, ahora: Date, resumen: Res
       continue;
     }
 
+    envios++;
     const cuando = etiquetaCuando(cita.inicio);
     let idProveedor: string | null;
     try {

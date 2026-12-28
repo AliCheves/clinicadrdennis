@@ -15,8 +15,8 @@ const db = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process
   auth: { persistSession: false },
 });
 
-// Lunes de una semana futura fija, para que el horario no dependa del día en que corre la prueba.
-const AHORA = new Date("2027-01-03T15:00:00Z"); // domingo 3 de enero de 2027, 9:00 a. m.
+// Semana futura fija y lejana: la semilla de demostración usa fechas relativas a hoy y no debe ocuparla.
+const AHORA = new Date("2032-01-04T15:00:00Z"); // domingo 4 de enero de 2032, 9:00 a. m.
 const TELEFONO = `5037${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
 const config = getWhatsAppConfig({
   WHATSAPP_ACCESS_TOKEN: "x",
@@ -82,7 +82,7 @@ describe("bot contra Supabase local", () => {
     await procesarMensaje(deps, texto("00000009-9"));
     await procesarMensaje(deps, boton("tipo:2"));
     const dia = ultimosIds()[0];
-    expect(dia).toBe("dia:2027-01-04");
+    expect(dia).toBe("dia:2032-01-05");
     await procesarMensaje(deps, mensaje({ tipo: "respuesta", id: dia, titulo: "", via: "lista" }));
     const hora = ultimosIds()[0];
     await procesarMensaje(deps, mensaje({ tipo: "respuesta", id: hora, titulo: "", via: "lista" }));
@@ -99,7 +99,7 @@ describe("bot contra Supabase local", () => {
     expect(paciente!.consent_at).not.toBeNull();
 
     const { data: citas } = await db.from("appointments").select("starts_at, source, status, type_id").eq("patient_id", paciente!.id);
-    expect(citas).toEqual([{ starts_at: "2027-01-04T19:00:00+00:00", source: "bot", status: "programada", type_id: 2 }]);
+    expect(citas).toEqual([{ starts_at: "2032-01-05T19:00:00+00:00", source: "bot", status: "programada", type_id: 2 }]);
 
     const { data: conv } = await db.from("conversations").select("id, state, context").eq("wa_phone", `+${TELEFONO}`).single();
     expect(conv!.state).toBe("menu");
@@ -138,7 +138,7 @@ describe("reserva sin doble cita", () => {
       .insert({ full_name: "Paciente de Prueba Integración Dos", phone_e164: `+${TELEFONO}`, source: "semilla" })
       .select("id")
       .single();
-    const args = { p_patient_id: p!.id, p_type_id: 2, p_starts_at: "2027-01-06T21:00:00Z", p_ends_at: "2027-01-06T21:30:00Z" };
+    const args = { p_patient_id: p!.id, p_type_id: 2, p_starts_at: "2032-01-07T21:00:00Z", p_ends_at: "2032-01-07T21:30:00Z" };
     const [a, b] = await Promise.all([db.rpc("reservar_cita_bot", args), db.rpc("reservar_cita_bot", args)]);
     expect([a.data, b.data].filter(Boolean)).toHaveLength(1);
   });
@@ -158,8 +158,8 @@ describe("cambios que llegan de Calendar", () => {
     const idA = `int-${randomUUID()}`;
     const idB = `int-${randomUUID()}`;
     const r = await aplicarCambiosDeCalendario(db, [
-      evento(idA, "Integración · 7000-9988 · Control", "2027-01-07T21:00:00Z"),
-      evento(idB, "Integración sin teléfono", "2027-01-07T21:00:00Z"), // sobreagenda válida (ADR-0016)
+      evento(idA, "Integración · 7000-9988 · Control", "2032-01-08T21:00:00Z"),
+      evento(idB, "Integración sin teléfono", "2032-01-08T21:00:00Z"), // sobreagenda válida (ADR-0016)
     ]);
     expect(r).toMatchObject({ creadas: 2, sinVincular: 1 });
     const { data: vinculada } = await db.from("appointments").select("patient_id, type_id, source").eq("google_event_id", idA).single();
