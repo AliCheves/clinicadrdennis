@@ -201,14 +201,14 @@ isOneToOne: false
                   ]
                 },"reminders": {
                   Row: {
-                    "appointment_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"error": string | null,"id": string,"kind": Database["public"]['Enums']["reminder_kind"],"provider_message_id": string | null,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["reminder_status"]
+                    "appointment_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"cita_at": string | null,"claimed_at": string | null,"error": string | null,"id": string,"kind": Database["public"]['Enums']["reminder_kind"],"no_reply_checked_at": string | null,"provider_message_id": string | null,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["reminder_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"error"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["reminder_kind"],"provider_message_id"?: string | null,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["reminder_status"]
+                    "appointment_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"cita_at"?: string | null,"claimed_at"?: string | null,"error"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["reminder_kind"],"no_reply_checked_at"?: string | null,"provider_message_id"?: string | null,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["reminder_status"]
                   }
                   Update: {
-                    "appointment_id"?: string,"channel"?: Database["public"]['Enums']["reminder_channel"],"error"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["reminder_kind"],"provider_message_id"?: string | null,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["reminder_status"]
+                    "appointment_id"?: string,"channel"?: Database["public"]['Enums']["reminder_channel"],"cita_at"?: string | null,"claimed_at"?: string | null,"error"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["reminder_kind"],"no_reply_checked_at"?: string | null,"provider_message_id"?: string | null,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["reminder_status"]
                   }
                   Relationships: [
                     {
@@ -257,6 +257,27 @@ isOneToOne: false
 "log_audit":
 { Args: { "p_action": string,"p_detail"?: Json,"p_entity": string,"p_entity_id": string }; Returns: undefined
                            },
+"reclamar_recordatorio":
+{ Args: { "p_ahora": string }; Returns: {
+              "appointment_id": string,
+"channel": Database["public"]['Enums']["reminder_channel"],
+"cita_at": string | null,
+"claimed_at": string | null,
+"error": string | null,
+"id": string,
+"kind": Database["public"]['Enums']["reminder_kind"],
+"no_reply_checked_at": string | null,
+"provider_message_id": string | null,
+"scheduled_for": string,
+"sent_at": string | null,
+"status": Database["public"]['Enums']["reminder_status"]
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "reminders"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "reservar_cita_bot":
 { Args: { "p_ends_at": string,"p_patient_id": string,"p_starts_at": string,"p_type_id": number }; Returns: string
                            }

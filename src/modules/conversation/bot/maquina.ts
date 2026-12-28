@@ -5,6 +5,7 @@
 import { bot, motivosCaso, VERSION_CONSENTIMIENTO } from "@/config/content/bot";
 import type { Entrada, Salida } from "@/lib/whatsapp";
 import {
+  etiquetaCuando,
   etiquetaDia,
   etiquetaDiaCorta,
   etiquetaFechaHora,
@@ -66,6 +67,7 @@ export type Servicios = {
   registrar: (p: NuevoPaciente) => Promise<ResultadoAlta>;
   reservar: (r: { pacienteId: string; nombre: string; tipo: TipoDeCita; inicio: Date }) => Promise<ResultadoReserva>;
   cancelar: (citaId: string, motivo: string) => Promise<boolean>;
+  confirmar: (citaId: string) => Promise<boolean>;
   abrirCaso: (motivo: string) => Promise<void>;
 };
 
@@ -287,7 +289,7 @@ function detalleCita(c: CitaProxima): Paso {
   return paso("mi_cita", { citaId: c.id, pacienteId: c.pacienteId, pacienteNombre: c.paciente, tipoId: c.tipoId ?? undefined }, [
     {
       tipo: "botones",
-      texto: bot.detalleCita(c.paciente, c.tipo ?? "", cuando(c.inicio)),
+      texto: bot.detalleCita(c.paciente, c.tipo ?? "", etiquetaCuando(c.inicio)),
       botones: [
         { id: "mi:reprogramar", titulo: bot.miCitaBotones.reprogramar },
         { id: "mi:cancelar", titulo: bot.miCitaBotones.cancelar },
@@ -297,15 +299,40 @@ function detalleCita(c: CitaProxima): Paso {
   ]);
 }
 
-// "lunes 4 de enero a la 1:00 p.m." / "a las 3:30 p.m."
-function cuando(fecha: Date): string {
-  const h = hora(fecha);
-  return `${etiquetaDia(fecha).toLowerCase()} ${h.startsWith("1:") ? "a la" : "a las"} ${h}`;
-}
-
 async function citaDelContexto(ctx: ContextoBot, srv: Servicios): Promise<CitaProxima | null> {
   if (!ctx.citaId) return null;
   return (await srv.proximas()).find((c) => c.id === ctx.citaId) ?? null;
+}
+
+// Botones de los recordatorios: "rec:<acción>:<cita>". Llegan días después, en cualquier estado.
+const BOTON_RECORDATORIO = /^rec:(confirmar|reprogramar|cancelar):([0-9a-f-]{36})$/i;
+
+export function esConfirmacion(entrada: Entrada): boolean {
+  return entrada.tipo === "respuesta" && BOTON_RECORDATORIO.exec(entrada.id)?.[1] === "confirmar";
+}
+
+async function desdeRecordatorio(estado: EstadoBot, ctx: ContextoBot, accion: string, citaId: string, srv: Servicios): Promise<Paso> {
+  // `proximas` solo trae citas de los pacientes de este teléfono: nadie toca la cita de otro.
+  const cita = (await srv.proximas()).find((c) => c.id === citaId);
+  if (!cita) {
+    const r = await empezarMiCita(srv);
+    // Al confirmar no se cambia el estado: la secretaria podría tener la conversación.
+    return accion === "confirmar"
+      ? paso(estado, ctx, [{ tipo: "texto", texto: bot.citaNoVigente }])
+      : { ...r, salidas: [{ tipo: "texto", texto: bot.citaNoVigente }, ...r.salidas] };
+  }
+  if (accion === "confirmar") {
+    const ok = await srv.confirmar(cita.id);
+    return paso(estado, ctx, [
+      { tipo: "texto", texto: ok ? bot.confirmada(cita.paciente, etiquetaCuando(cita.inicio)) : bot.confirmacionError },
+    ]);
+  }
+  return avanzar(
+    "mi_cita",
+    detalleCita(cita).contexto,
+    { tipo: "respuesta", id: `mi:${accion}`, titulo: "", via: "boton" },
+    srv,
+  );
 }
 
 // --- Entrada principal ---
@@ -315,6 +342,9 @@ export async function avanzar(estado: EstadoBot, ctx: ContextoBot, entrada: Entr
   const texto = entrada.tipo === "texto" ? entrada.texto.trim() : null;
 
   if (entrada.tipo === "otro") return noEntendido(estado, ctx, srv, bot.soloTexto);
+
+  const rec = id ? BOTON_RECORDATORIO.exec(id) : null;
+  if (rec) return desdeRecordatorio(estado, ctx, rec[1].toLowerCase(), rec[2], srv);
 
   // Acciones del menú: valen desde cualquier estado (botones viejos incluidos).
   if (id === "menu:agendar") return empezarAgendar(srv);
@@ -336,7 +366,7 @@ export async function avanzar(estado: EstadoBot, ctx: ContextoBot, entrada: Entr
         const paciente = (await srv.pacientes()).find((p) => p.id === id.slice(4));
         if (!paciente) return empezarAgendar(srv);
         const tiene = (await srv.proximas()).find((c) => c.pacienteId === paciente.id);
-        if (tiene) return paso("menu", {}, [menu(bot.yaTieneCita(paciente.nombre, cuando(tiene.inicio)))]);
+        if (tiene) return paso("menu", {}, [menu(bot.yaTieneCita(paciente.nombre, etiquetaCuando(tiene.inicio)))]);
         return elegirTipo({ intencion: "agendar", pacienteId: paciente.id, pacienteNombre: paciente.nombre }, srv);
       }
       return noEntendido(estado, ctx, srv);
@@ -430,7 +460,7 @@ export async function avanzar(estado: EstadoBot, ctx: ContextoBot, entrada: Entr
       return paso("confirmar", { ...ctx, horaInicio: inicio.toISOString(), fallos: 0 }, [
         {
           tipo: "botones",
-          texto: bot.confirmar(ctx.pacienteNombre, tipo.nombre, cuando(inicio)),
+          texto: bot.confirmar(ctx.pacienteNombre, tipo.nombre, etiquetaCuando(inicio)),
           botones: [
             { id: "conf:si", titulo: bot.confirmarBotones.si },
             { id: "conf:cambiar", titulo: bot.confirmarBotones.cambiar },
@@ -452,9 +482,9 @@ export async function avanzar(estado: EstadoBot, ctx: ContextoBot, entrada: Entr
       if (ctx.intencion === "reprogramar" && ctx.citaId) {
         const cancelada = await srv.cancelar(ctx.citaId, "Reprogramada por el paciente");
         if (!cancelada) await srv.abrirCaso(motivosCaso.reprogramacionIncompleta);
-        return paso("menu", {}, [{ tipo: "texto", texto: bot.reprogramada(ctx.pacienteNombre, cuando(inicio)) }]);
+        return paso("menu", {}, [{ tipo: "texto", texto: bot.reprogramada(ctx.pacienteNombre, etiquetaCuando(inicio)) }]);
       }
-      return paso("menu", {}, [{ tipo: "texto", texto: bot.agendada(ctx.pacienteNombre, tipo.nombre, cuando(inicio)) }]);
+      return paso("menu", {}, [{ tipo: "texto", texto: bot.agendada(ctx.pacienteNombre, tipo.nombre, etiquetaCuando(inicio)) }]);
     }
 
     case "elegir_cita": {
@@ -472,7 +502,7 @@ export async function avanzar(estado: EstadoBot, ctx: ContextoBot, entrada: Entr
         return paso("cancelar_confirmar", { ...ctx, fallos: 0 }, [
           {
             tipo: "botones",
-            texto: bot.confirmarCancelacion(cuando(cita.inicio)),
+            texto: bot.confirmarCancelacion(etiquetaCuando(cita.inicio)),
             botones: [
               { id: "cancel:si", titulo: bot.cancelarBotones.si },
               { id: "cancel:no", titulo: bot.cancelarBotones.no },

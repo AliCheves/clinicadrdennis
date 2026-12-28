@@ -15,6 +15,7 @@ import {
 } from "@/lib/whatsapp";
 import {
   cancelarCita,
+  confirmarCita,
   horasLibresParaBot,
   proximasCitas,
   reservarParaBot,
@@ -24,7 +25,8 @@ import {
 import { pacientesPorTelefono, registrarPaciente } from "@/modules/patients";
 import type { CalendarClient } from "@/modules/sync";
 import type { Database, Json } from "@/types/database";
-import { avanzar, bienvenida, esEstadoBot, type ContextoBot, type EstadoBot, type Paso, type Servicios } from "./bot/maquina";
+import { abrirCaso, resolverSinRespuesta } from "./casos";
+import { avanzar, bienvenida, esConfirmacion, esEstadoBot, type ContextoBot, type EstadoBot, type Paso, type Servicios } from "./bot/maquina";
 
 type Db = SupabaseClient<Database>;
 
@@ -56,19 +58,6 @@ function cuerpoDeEntrada(m: MensajeEntrante): string | null {
   return null;
 }
 
-async function abrirCaso(db: Db, conversacionId: string, motivo: string): Promise<void> {
-  const { data: abierto } = await db
-    .from("handoff_requests")
-    .select("id")
-    .eq("conversation_id", conversacionId)
-    .neq("status", "resuelto")
-    .limit(1)
-    .maybeSingle();
-  if (abierto) return;
-  const { error } = await db.from("handoff_requests").insert({ conversation_id: conversacionId, reason: motivo });
-  if (error) throw new Error("No se pudo abrir el caso");
-}
-
 export function crearServicios(deps: Dependencias, telefono: string, conversacionId: string): Servicios {
   const { db, cal } = deps;
   let tipos: TipoDeCita[] | null = null;
@@ -85,8 +74,17 @@ export function crearServicios(deps: Dependencias, telefono: string, conversacio
     diasLibres: (duracionMin) => horasLibresParaBot(db, cal, duracionMin, (deps.ahora ?? (() => new Date()))()),
     registrar: (p) => registrarPaciente(db, p),
     reservar: (r) => reservarParaBot(db, cal, { ...r, telefono }),
-    cancelar: (citaId, motivo) => cancelarCita(db, cal, citaId, motivo),
-    abrirCaso: (motivo) => abrirCaso(db, conversacionId, motivo),
+    cancelar: async (citaId, motivo) => {
+      const ok = await cancelarCita(db, cal, citaId, motivo);
+      if (ok) await resolverSinRespuesta(db, conversacionId, citaId);
+      return ok;
+    },
+    confirmar: async (citaId) => {
+      const ok = await confirmarCita(db, citaId);
+      if (ok) await resolverSinRespuesta(db, conversacionId, citaId);
+      return ok;
+    },
+    abrirCaso: (motivo) => abrirCaso(deps, conversacionId, motivo),
   };
 }
 
@@ -122,14 +120,15 @@ export async function procesarMensaje(deps: Dependencias, m: MensajeEntrante): P
 
   // 3. Barreras: bot apagado, teléfono fuera de la lista de prueba, o la secretaria tiene la conversación.
   if (!puedeResponder(config, telefono)) return "registrado";
-  if (conv.needs_human) return "en_pausa";
+  // Confirmar una cita no interrumpe a la secretaria: se registra aunque el bot esté en pausa.
+  if (conv.needs_human && !esConfirmacion(m.entrada)) return "en_pausa";
 
   // 4. Máquina de estados.
   const srv = crearServicios(deps, telefono, conv.id);
   const contexto = (conv.context ?? {}) as ContextoBot;
   let resultado: Paso;
   if (!esEstadoBot(estadoActual)) {
-    const esMenu = m.entrada.tipo === "respuesta" && m.entrada.id.startsWith("menu:");
+    const esMenu = m.entrada.tipo === "respuesta" && /^(menu|rec):/.test(m.entrada.id);
     resultado = esMenu ? await avanzar("menu", {}, m.entrada, srv) : bienvenida();
   } else {
     resultado = await avanzar(estadoActual, contexto, m.entrada, srv);
@@ -141,8 +140,9 @@ export async function procesarMensaje(deps: Dependencias, m: MensajeEntrante): P
     .update({
       state: resultado.estado,
       context: resultado.contexto as { [key: string]: Json | undefined },
-      needs_human: resultado.pausar,
-      paused_at: resultado.pausar ? new Date().toISOString() : null,
+      ...(conv.needs_human
+        ? {}
+        : { needs_human: resultado.pausar, paused_at: resultado.pausar ? new Date().toISOString() : null }),
       ...(resultado.contexto.pacienteId ? { patient_id: resultado.contexto.pacienteId } : {}),
     })
     .eq("id", conv.id);

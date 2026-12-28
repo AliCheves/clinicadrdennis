@@ -2,7 +2,7 @@
 title: Sincronización con Google Calendar
 status: en-curso
 scope: src/lib/google/, src/modules/sync/, src/app/api/google/
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 verified_commit: n/a
 ---
 
@@ -62,7 +62,8 @@ Probado con un cliente simulado y contra Supabase local; todavía sin credencial
 1. Formato fijo del título: `Nombre · Teléfono · Tipo`. Ejemplo ficticio: `Paciente de Prueba · 7000-0000 · Control`.
 2. `sync` detecta el evento nuevo y lo interpreta.
 3. Si puede vincular paciente y tipo, crea la cita y los recordatorios.
-4. Si no puede, crea la cita con `patient_id` nulo y aparece en el panel como "sin vincular"; no recibe recordatorios hasta que alguien la complete.
+4. Si no puede, crea la cita con `patient_id` nulo y aparece en el panel como "sin vincular"; no recibe recordatorios hasta que alguien la complete. Al corregir el título en Calendar con un teléfono que corresponde a un solo paciente, la cita se vincula en la siguiente sincronización.
+5. Si cambia la hora de una cita `confirmada`, vuelve a `programada` y se le pregunta otra vez al paciente.
 
 ### Cambio o cancelación hecha en Calendar
 

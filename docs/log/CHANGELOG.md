@@ -2,7 +2,7 @@
 title: Bitácora del proyecto
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 ---
 
 # Bitácora del proyecto
@@ -19,6 +19,16 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 ```
 
 ---
+
+## 2026-12-28 — Fase 2 implementada (recordatorios)
+
+- Recordatorios dos días antes y el mismo día por WhatsApp y correo, con botones para confirmar, reprogramar y cancelar ([[reminders]]).
+- Alerta pedida por el doctor: sin respuesta en 24 horas, caso para la secretaria. Cada caso nuevo le avisa por WhatsApp.
+- Corregido: una cita sin vincular ahora se vincula al corregir su título en Calendar, y una cita confirmada que cambia de hora vuelve a pedir confirmación.
+- Apagado por defecto (`RECORDATORIOS_ENABLED`). Nada se conectó a Meta, Google ni Resend, y las plantillas no se han enviado.
+- Horas provisionales hasta que el doctor las confirme ([[0017-horas-de-recordatorios]]).
+- Migración `20261228000001_fase_2_recordatorios.sql`. Verificación: lint, tipos, build, Vitest 83/83, pgTAP 40/40, integración 15/15. Playwright queda para CI.
+- Enlaces: [[fase-2-recordatorios]] [[fase-2-auditoria]]
 
 ## 2026-12-21 — Fase 1 implementada (agendar por WhatsApp)
 

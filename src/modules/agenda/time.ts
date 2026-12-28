@@ -76,6 +76,12 @@ export function etiquetaRango(lunes: Date): string {
   return `${desde} al ${hasta}`;
 }
 
+// "lunes 4 de enero a la 1:00 p.m." / "a las 3:30 p.m."
+export function etiquetaCuando(fecha: Date): string {
+  const h = hora(fecha);
+  return `${etiquetaDia(fecha).toLowerCase()} ${h.startsWith("1:") ? "a la" : "a las"} ${h}`;
+}
+
 // "13:00:00" en el día local `dia` → instante UTC.
 export function instanteLocal(dia: Date, horaLocal: string): Date {
   const [h, m] = horaLocal.split(":").map(Number);

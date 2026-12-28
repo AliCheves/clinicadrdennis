@@ -31,6 +31,7 @@ function servicios(over: Partial<Servicios> & { pacientesLista?: PacienteDeTelef
     registrar: vi.fn(async () => ({ ok: true as const, id: "pac-nuevo" })),
     reservar: vi.fn(async () => ({ ok: true as const, citaId: "cita-nueva" })),
     cancelar: vi.fn(async () => true),
+    confirmar: vi.fn(async () => true),
     abrirCaso: vi.fn(async () => undefined),
     ...over,
   };
@@ -263,5 +264,50 @@ describe("cuando el bot no entiende", () => {
     const [p] = await recorrer(srv, [boton("menu:clinica")], "elegir_hora", { tipoId: 1 });
     expect(p).toMatchObject({ estado: "con_persona", pausar: true });
     expect(srv.abrirCaso).toHaveBeenCalled();
+  });
+});
+
+describe("botones de los recordatorios", () => {
+  const ID = "40000000-0000-0000-0000-000000000001";
+  const cita: CitaProxima = {
+    id: ID,
+    pacienteId: "p1",
+    paciente: "Paciente de Prueba Uno",
+    inicio: new Date("2026-12-23T21:00:00Z"),
+    fin: new Date("2026-12-23T21:30:00Z"),
+    tipo: "Control",
+    tipoId: 2,
+    estado: "programada",
+  };
+
+  it("confirma sin perder el paso en que iba el paciente", async () => {
+    const srv = servicios({ citas: [cita] });
+    const ctx: ContextoBot = { intencion: "agendar", registro: { nombre: "Paciente de Prueba Dos" } };
+    const p = await avanzar("registro_nacimiento", ctx, boton(`rec:confirmar:${ID}`), srv);
+    expect(srv.confirmar).toHaveBeenCalledWith(ID);
+    expect(p).toMatchObject({ estado: "registro_nacimiento", contexto: ctx, pausar: false });
+    expect(textoDe(p.salidas)).toContain("miércoles 23 de diciembre a las 3:00");
+  });
+
+  it("no toca la cita de otro teléfono", async () => {
+    const srv = servicios({ citas: [] });
+    const p = await avanzar("menu", {}, boton(`rec:confirmar:${ID}`), srv);
+    expect(srv.confirmar).not.toHaveBeenCalled();
+    expect(textoDe(p.salidas)).toContain("ya no está activa");
+  });
+
+  it("cancelar pide confirmación y con menos de 24 horas pasa a la clínica", async () => {
+    const p = await avanzar("menu", {}, boton(`rec:cancelar:${ID}`), servicios({ citas: [cita] }));
+    expect(p.estado).toBe("cancelar_confirmar");
+    const pronto = { ...cita, inicio: new Date(AHORA.getTime() + 3 * 3_600_000) };
+    const srv = servicios({ citas: [pronto] });
+    const q = await avanzar("menu", {}, boton(`rec:cancelar:${ID}`), srv);
+    expect(q.pausar).toBe(true);
+    expect(srv.cancelar).not.toHaveBeenCalled();
+  });
+
+  it("reprogramar lleva a elegir día", async () => {
+    const p = await avanzar("menu", {}, boton(`rec:reprogramar:${ID}`), servicios({ citas: [cita] }));
+    expect(p).toMatchObject({ estado: "elegir_dia", contexto: { intencion: "reprogramar", citaId: ID } });
   });
 });

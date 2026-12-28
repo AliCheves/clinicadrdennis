@@ -2,7 +2,7 @@
 title: Runbook — Activar el bot (Fase 1)
 status: implementado
 scope: pasos de cuentas y despliegue para encender el bot de la Fase 1
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 ---
 
 # Runbook — Activar el bot (Fase 1)
@@ -35,6 +35,7 @@ En el SQL de Supabase (nube), con el secreto guardado en Vault y no escrito en e
 
 - Cada 5 minutos: `GET <sitio>/api/cron/sincronizar-calendario` con `Authorization: Bearer <CRON_SECRET>`.
 - Cada 12 horas: `GET <sitio>/api/cron/renovar-canal-calendario` con el mismo encabezado. Abre el canal de avisos push de Calendar y lo renueva antes de que venza.
+- Cada 5 minutos: `GET <sitio>/api/cron/recordatorios` con el mismo encabezado.
 
 ## 5. WhatsApp (Meta, cuenta del doctor)
 
@@ -44,6 +45,14 @@ En el SQL de Supabase (nube), con el secreto guardado en Vault y no escrito en e
 4. Configurar el webhook en la app: URL `<sitio>/api/whatsapp/webhook`, el mismo `WHATSAPP_VERIFY_TOKEN`, suscrito a `messages`.
 5. Barreras: `BOT_ENABLED=1` solo cuando se quiera que conteste, y `WHATSAPP_TEST_NUMBERS` con los teléfonos de Alí separados por comas. Con la lista llena, el bot ignora a cualquier otro número.
 6. Para el número real: verificación del negocio y coexistencia ([[0015-coexistencia-bot-y-celular]]). Es otro paso, con el sí de Alí.
+
+## 6. Recordatorios (Fase 2)
+
+1. Enviar a aprobación las tres plantillas de [[whatsapp-integration]] § Plantillas, con el sí de Alí.
+2. Correo: cuenta de Resend del doctor y un dominio verificado. Variables `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Sin ellas solo sale WhatsApp.
+3. Anotar el teléfono de la secretaria en su fila de `staff_users` para que reciba el aviso de casos. Mientras `WHATSAPP_TEST_NUMBERS` tenga valor, ese teléfono debe estar en la lista.
+4. `RECORDATORIOS_ENABLED=1` solo con las plantillas aprobadas: si no, cada envío queda `fallido` y abre un caso.
+5. Prueba: una cita ficticia con el teléfono de Alí, dentro de los próximos dos días. Tocar Confirmar y ver la cita `confirmada` en el panel.
 
 ## Comprobación
 

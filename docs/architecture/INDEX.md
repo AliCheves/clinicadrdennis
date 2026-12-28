@@ -2,7 +2,7 @@
 title: Vault de arquitectura — Índice maestro
 status: en-curso
 scope: todo el proyecto
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 verified_commit: n/a
 ---
 
@@ -14,8 +14,8 @@ Estado general:
 
 - **Fase 0 cerrada:** landing desplegada en `clinicadrdennis.vercel.app`.
 - **Fase 0.5 fusionada** el 2026-12-21: esquema con RLS, DUI cifrado y auditado, login por rol y panel.
-- **Fase 1 implementada** en `feature/fase-1-agendar`: webhook de WhatsApp, bot de agendar, consultar, reprogramar y cancelar, sincronización con Google Calendar y bandeja de la secretaria. Probada contra Supabase local; falta conectar las cuentas del doctor ([[runbook-activar-bot]]).
-- Recordatorios y correo siguen `planificado` (Fase 2).
+- **Fase 1 implementada** y fusionada el 2026-12-21: webhook de WhatsApp, bot de agendar, consultar, reprogramar y cancelar, sincronización con Google Calendar y bandeja de la secretaria. Probada contra Supabase local; falta conectar las cuentas del doctor ([[runbook-activar-bot]]).
+- **Fase 2 implementada:** recordatorios por WhatsApp y correo, confirmación y alerta sin respuesta ([[reminders]]). Falta la aprobación de las plantillas y conectar las cuentas.
 
 ---
 
@@ -51,7 +51,7 @@ Estado general:
 | [[supabase-schema]] | Las 12 tablas, índices, semillas y RLS | en-curso |
 | [[whatsapp-integration]] | Cuenta de Meta, número, plantillas, webhook, bot, ventana de 24 h | en-curso |
 | [[google-calendar-sync]] | Sincronización en dos vías, avisos push, reserva sin doble cita | en-curso |
-| [[reminders]] | Recordatorios a 2 días y el mismo día, idempotencia | planificado |
+| [[reminders]] | Recordatorios a 2 días y el mismo día, idempotencia, alerta sin respuesta | en-curso |
 | [[security-and-privacy]] | Clasificación de datos, cifrado del DUI, roles, auditoría, retención | en-curso |
 | [[environments-and-accounts]] | Registro de cuentas, titulares y estado (sin secretos) | en-curso |
 | [[modules-overview]] | Módulos, tablas propias y fronteras | en-curso |
@@ -99,6 +99,7 @@ Estado general:
 | `/api/google/notificaciones` | `api` | Google (token del canal) | [[google-calendar-sync]] | implementado |
 | `/api/cron/sincronizar-calendario` | `api` | Cron (`CRON_SECRET`) | [[google-calendar-sync]] | implementado |
 | `/api/cron/renovar-canal-calendario` | `api` | Cron (`CRON_SECRET`) | [[google-calendar-sync]] | implementado |
+| `/api/cron/recordatorios` | `api` | Cron (`CRON_SECRET`) | [[reminders]] | implementado |
 
 Las rutas de `api/` siguen [[0002-runtime-del-backend]]: Route Handlers de Next.js; el cron lo llama `pg_cron` ([[runbook-activar-bot]]).
 
@@ -154,6 +155,7 @@ TRANSVERSAL
 | `CRON_SECRET` | Sí | Autenticar las llamadas de cron a los endpoints internos |
 | `BOT_ENABLED` | Sí | `1` para que el bot conteste. Sin él, el webhook solo registra mensajes |
 | `WHATSAPP_TEST_NUMBERS` | No (sí hasta el piloto) | Teléfonos a los que el bot responde, separados por comas. Vacío: responde a todos |
+| `RECORDATORIOS_ENABLED` | No | `1` para enviar recordatorios. También exige `BOT_ENABLED` y respeta `WHATSAPP_TEST_NUMBERS`, incluso en el correo |
 | `WHATSAPP_GRAPH_VERSION` | No | Versión de la Graph API de Meta; por defecto `v23.0` |
 | `NEXT_PUBLIC_SITE_URL` | No | URL pública del sitio, para el enlace de privacidad y el canal de Calendar |
 | `CLINIC_TIMEZONE` | No | Por defecto `America/El_Salvador` |
