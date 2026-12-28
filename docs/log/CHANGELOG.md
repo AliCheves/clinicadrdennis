@@ -20,6 +20,10 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-28 — Meta rechaza la dirección de Vercel
+
+- La verificación del negocio no acepta `clinicadrdennis.vercel.app` por ser un dominio compartido. Hace falta un dominio propio; pasos en [[runbook-activar-bot]] § 0.
+
 ## 2026-12-28 — Segundo paso del login
 
 - El panel pide un código de una aplicación además de la contraseña. Obligatorio fuera de local ([[panel]]).

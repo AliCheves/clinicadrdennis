@@ -9,6 +9,17 @@ last_updated: 2026-12-28
 
 El código de la Fase 1 está listo y probado contra Supabase local. Para que el bot conteste en WhatsApp hacen falta pasos en cuentas a nombre del doctor ([[environments-and-accounts]]). Ninguno se hace desde Claude Code sin el sí de Alí en ese momento (`AGENTS.md`, regla 8). Ningún valor secreto se escribe en este repositorio.
 
+## 0. Dominio propio
+
+Meta no acepta `clinicadrdennis.vercel.app` para verificar el negocio: es un dominio compartido (rechazado el 2026-12-28). Hace falta uno a nombre del doctor.
+
+1. Comprar el dominio y anotarlo en [[environments-and-accounts]].
+2. En Vercel, **Settings → Domains**, agregarlo y crear en el registrador los registros DNS que indique.
+3. Variable `NEXT_PUBLIC_SITE_URL=https://<dominio>` y volver a desplegar. El código no cambia: el enlace de privacidad del bot y los avisos de Calendar salen de ahí.
+4. Antes de enviar la verificación, publicar en la landing el nombre legal, la dirección y el teléfono confirmados por el doctor (`src/config/content/clinic.ts`). Hoy dice "Información en actualización". <!-- verify: qué datos del sitio compara Meta -->
+5. En Meta, poner la dirección nueva como sitio web y repetir la verificación.
+6. En Resend, verificar el mismo dominio y usarlo en `RESEND_FROM_EMAIL`.
+
 ## 1. Google Calendar (cuenta del doctor)
 
 1. En la cuenta Gmail del doctor, crear un calendario aparte para las citas, por ejemplo "Citas consultorio", y compartirlo con edición con la secretaria y con Alí ([[fase-1-auditoria]], decisión 7). Si se usa el calendario principal, sus eventos personales aparecerían como citas sin vincular.
