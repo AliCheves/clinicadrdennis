@@ -5,6 +5,7 @@ import type { Clinic, HorarioDelDia } from "./clinic";
 
 export type DatosVisibles = {
   nombre?: string;
+  titular?: string;
   especialidad?: string;
   direccion?: string;
   telefono?: string;
@@ -20,6 +21,7 @@ export function datosVisibles(c: Clinic): DatosVisibles {
   const visibles: DatosVisibles = {};
 
   if (c.nombre.confirmado && c.nombre.valor) visibles.nombre = c.nombre.valor;
+  if (c.titular.confirmado && c.titular.valor) visibles.titular = c.titular.valor;
   if (c.especialidad.confirmado && c.especialidad.valor) visibles.especialidad = c.especialidad.valor;
   if (c.direccion.confirmado && c.direccion.valor) visibles.direccion = c.direccion.valor;
   if (c.telefono.confirmado && c.telefono.valor) visibles.telefono = c.telefono.valor;

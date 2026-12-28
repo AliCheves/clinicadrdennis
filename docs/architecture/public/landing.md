@@ -2,7 +2,7 @@
 title: Landing pública
 status: implementado
 scope: src/app/(public)/, src/app/layout.tsx, src/app/robots.ts, src/config/content/
-last_updated: 2026-10-20
+last_updated: 2026-12-28
 verified_commit: eba7d5b
 ---
 
@@ -31,7 +31,7 @@ Sitio público del consultorio: una página de inicio con los datos confirmados 
 
 | Archivo | Contenido |
 |---|---|
-| `src/config/content/clinic.ts` | Datos del consultorio. Cada campo es `{ valor, confirmado }`. Hoy todos tienen `confirmado: false` |
+| `src/config/content/clinic.ts` | Datos del consultorio. Cada campo es `{ valor, confirmado }`. Publicados desde el 2026-12-28: nombre, titular, dirección y horario. Sin publicar: especialidad, teléfono y WhatsApp, así que sigue el `noindex` |
 | `src/config/content/visible.ts` | `datosVisibles()` (filtro de confirmados), `sePuedeIndexar()`, `enlaceWhatsApp()`, `formatearHora()`, `etiquetaDia()` |
 | `src/config/content/site.ts` | Textos genéricos de interfaz y rutas |
 | `src/config/content/legal.ts` | Textos de los borradores legales y del aviso; `PENDIENTE = "Pendiente de confirmar"` |

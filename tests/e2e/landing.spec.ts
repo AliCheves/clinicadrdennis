@@ -8,7 +8,7 @@ const RUTAS = ["/", "/privacidad", "/terminos"] as const;
 // Textos que no deben aparecer en el HTML mientras su campo no esté confirmado.
 function valoresSinConfirmar(): string[] {
   const valores: string[] = [];
-  for (const campo of [clinic.nombre, clinic.especialidad, clinic.direccion, clinic.telefono, clinic.whatsapp]) {
+  for (const campo of [clinic.nombre, clinic.titular, clinic.especialidad, clinic.direccion, clinic.telefono, clinic.whatsapp]) {
     if (!campo.confirmado && campo.valor) valores.push(campo.valor);
   }
   if (!clinic.horario.confirmado) {
@@ -16,7 +16,9 @@ function valoresSinConfirmar(): string[] {
       if (!("sinConsulta" in d)) valores.push(`${formatearHora(d.desde)} – ${formatearHora(d.hasta)}`);
     }
   }
-  return valores;
+  // "Reumatología" sin confirmar como especialidad sí puede salir dentro del nombre confirmado.
+  const nombre = clinic.nombre.confirmado ? clinic.nombre.valor : "";
+  return valores.filter((v) => !nombre.includes(v));
 }
 
 for (const ruta of RUTAS) {

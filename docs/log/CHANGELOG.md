@@ -20,6 +20,11 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-28 — Datos del consultorio en el sitio
+
+- Alí autorizó publicar nombre, titular, dirección y horario ([[landing]]). Hacen falta para la verificación de Meta.
+- Teléfono y WhatsApp siguen sin publicarse. La especialidad tampoco está confirmada como campo, y mientras tanto el sitio lleva `noindex`.
+
 ## 2026-12-28 — Fase 2 implementada (recordatorios)
 
 - Recordatorios dos días antes y el mismo día por WhatsApp y correo, con botones para confirmar, reprogramar y cancelar ([[reminders]]).

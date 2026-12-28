@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { clinic, type Clinic } from "@/config/content/clinic";
+import { clinic as publicado, type Clinic } from "@/config/content/clinic";
 import { datosVisibles, enlaceWhatsApp, formatearHora, sePuedeIndexar } from "@/config/content/visible";
+
+// Los mismos datos, sin confirmar: las pruebas no dependen de lo que ya esté publicado.
+const clinic = Object.fromEntries(Object.entries(publicado).map(([k, c]) => [k, { ...c, confirmado: false }])) as Clinic;
 
 function confirmarTodo(c: Clinic): Clinic {
   return {
     nombre: { ...c.nombre, confirmado: true },
+    titular: { ...c.titular, confirmado: true },
     especialidad: { ...c.especialidad, confirmado: true },
     direccion: { ...c.direccion, confirmado: true },
     telefono: { valor: "2222-0000", confirmado: true },
@@ -42,6 +46,13 @@ describe("datosVisibles", () => {
     expect(visibles.nombre).toBe(clinic.nombre.valor);
     expect(visibles.horario).toEqual(clinic.horario.valor);
     expect(visibles.whatsapp).toEqual({ numero: "50300000000", enlace: "https://wa.me/50300000000" });
+  });
+});
+
+describe("datos publicados", () => {
+  it("el teléfono y el WhatsApp siguen fuera del sitio (ADR-0011)", () => {
+    expect(datosVisibles(publicado)).not.toHaveProperty("telefono");
+    expect(datosVisibles(publicado)).not.toHaveProperty("whatsapp");
   });
 });
 
