@@ -12,7 +12,7 @@ Punto de entrada único a la documentación. El sistema permite a los pacientes 
 
 Estado general:
 
-- **Fase 0 cerrada:** landing desplegada en `clinicadrdennis.vercel.app`.
+- **Fase 0 cerrada:** landing desplegada en `drdennisflores.com`.
 - **Fase 0.5 fusionada** el 2026-12-21: esquema con RLS, DUI cifrado y auditado, login por rol y panel.
 - **Fase 1 implementada** y fusionada el 2026-12-21: webhook de WhatsApp, bot de agendar, consultar, reprogramar y cancelar, sincronización con Google Calendar y bandeja de la secretaria. Probada contra Supabase local; falta conectar las cuentas del doctor ([[runbook-activar-bot]]).
 - **Fase 2 implementada:** recordatorios por WhatsApp y correo, confirmación y alerta sin respuesta ([[reminders]]). Falta la aprobación de las plantillas y conectar las cuentas.

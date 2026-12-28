@@ -10,7 +10,7 @@ import { calendarioDisponible } from "@/modules/sync";
 const noExiste = () => new Response("Not found", { status: 404 });
 
 function enlacePrivacidad(): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://clinicadrdennis.vercel.app";
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://drdennisflores.com";
   return `${base.replace(/\/$/, "")}/privacidad`;
 }
 
