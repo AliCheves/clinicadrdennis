@@ -1,8 +1,8 @@
 ---
 title: Recordatorios
-status: planificado
-scope: src/modules/reminders/, src/app/api/cron/
-last_updated: 2026-10-20
+status: en-curso
+scope: src/modules/reminders/, src/lib/email/, src/app/api/cron/recordatorios/
+last_updated: 2026-12-28
 verified_commit: n/a
 ---
 
@@ -10,11 +10,14 @@ verified_commit: n/a
 
 El doctor pidió recordar la cita dos días antes y el mismo día de la consulta, por WhatsApp y por correo electrónico cuando el paciente tiene ([[respuestas-doctor-cuestionario]]). Cada recordatorio se envía una sola vez ([[0012-recordatorios-idempotentes]]).
 
+
+Implementado en la Fase 2 y probado contra Supabase local; apagado hasta activarlo ([[runbook-activar-bot]]).
+
 ---
 
 ## Responsabilidades
 
-- Crear los recordatorios de una cita al agendarla o al vincularla.
+- Programar los recordatorios de toda cita activa y vinculada a un paciente, venga del bot o de Calendar.
 - Enviar los que ya vencieron, por canal, con el texto de la plantilla.
 - Cancelar u omitir los de citas canceladas o movidas.
 
@@ -26,30 +29,37 @@ El doctor pidió recordar la cita dos días antes y el mismo día de la consulta
 ## Datos
 
 - Tabla `reminders` con `UNIQUE (appointment_id, channel, kind)` ([[supabase-schema]]).
-- Variables: `CRON_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`.
+- Variables: `RECORDATORIOS_ENABLED`, `CRON_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`.
 
 ## Interfaz
 
-- Un endpoint interno de cron, protegido con `CRON_SECRET`, que cada pocos minutos toma los recordatorios `pendiente` con `scheduled_for` vencido. Quién lo invoca depende de [[0002-runtime-del-backend]].
+- `GET /api/cron/recordatorios`, con `Authorization: Bearer <CRON_SECRET>`, cada 5 minutos. Llama a `ejecutarRecordatorios()`.
+- Botones de las plantillas: `rec:confirmar:<cita>`, `rec:reprogramar:<cita>` y `rec:cancelar:<cita>`. Los atiende la máquina de estados del bot.
 
 ## Flujos
 
-1. Al crear o vincular la cita: calcular `scheduled_for` para `dos_dias` y `mismo_dia`, uno por canal disponible (el correo solo si hay `email`).
-2. El cron toma los vencidos y los marca de forma atómica antes de enviar, para que dos ejecuciones no envíen el mismo.
-3. Enviar. Guardar `provider_message_id` y `sent_at`, o `error` y estado `fallido`.
-4. Si el paciente pulsa Confirmar o Cancelar, el módulo `conversation` actualiza la cita a través de `agenda`.
-5. Si la cita se cancela o se mueve, los pendientes pasan a `omitido` y se crean los nuevos.
+Cada pasada del cron:
+
+1. **Programa** los recordatorios de las citas activas de los próximos 4 días (el correo solo si hay `email`). Horas: [[0017-horas-de-recordatorios]].
+2. **Reprograma** en la misma fila los de citas que cambiaron de hora (`cita_at` distinto de `starts_at`).
+3. **Envía** los vencidos, hasta 25 por pasada. `reclamar_recordatorio()` entrega uno a la vez y nunca el mismo a dos ejecuciones.
+4. **Revisa sin respuesta:** 24 horas después del recordatorio de dos días, si la cita sigue `programada`, abre un caso con el nombre y la hora. También si WhatsApp rechazó el envío.
+
+Al confirmar, la cita pasa a `confirmada` y se resuelve el caso "sin confirmar" de esa cita. La confirmación se registra aunque la secretaria tenga la conversación.
 
 ## Errores y casos borde
 
-- Falla de WhatsApp: ese canal queda `fallido`; el de correo continúa.
-- Cita agendada con menos de dos días de anticipación: no se crea el de `dos_dias`.
-- Fuera de la ventana de 24 h solo se usan plantillas aprobadas ([[whatsapp-integration]]).
-- Hora de envío del recordatorio del mismo día, sobre todo el sábado (atiende desde las 8:00): pendiente de definir con el doctor. Un envío a las 7:00 es muy temprano.
+- Falla de WhatsApp: ese canal queda `fallido`; el de correo continúa. No hay reintentos.
+- Envío interrumpido a medias: `fallido` a los 15 minutos, sin reenviar.
+- Cita agendada después de la hora de envío: no se crea ese recordatorio.
+- Cita cancelada, fuera de la lista de prueba o con la hora útil vencida: `omitido`, con el motivo en `error`.
+- Un correo `fallido` no abre caso.
+- Bot apagado: no se envía nada.
 
 ## Pruebas
 
-- Con citas ficticias y un reloj simulado: vencimiento, doble ejecución del cron, cita cancelada, paciente sin correo.
+- `tests/unit/recordatorios.test.ts`: horas, forma de la plantilla y correo.
+- `tests/integracion/recordatorios.test.ts`: doble ejecución, sin respuesta, confirmación tardía, falla de WhatsApp, cita movida o cancelada, lista de prueba y envío interrumpido.
 
 ## Notas
 
@@ -65,3 +75,5 @@ El doctor pidió recordar la cita dos días antes y el mismo día de la consulta
 - [[0002-runtime-del-backend]]
 - [[0007-zona-horaria-y-fechas]]
 - [[0012-recordatorios-idempotentes]]
+- [[0017-horas-de-recordatorios]]
+- [[fase-2-recordatorios]]

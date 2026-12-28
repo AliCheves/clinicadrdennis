@@ -2,7 +2,7 @@
 title: Registro de decisiones (ADR)
 status: en-curso
 scope: docs/decisions/
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 ---
 
 # Registro de decisiones (ADR)
@@ -47,6 +47,7 @@ last_updated: AAAA-MM-DD
 | [[0014-panel-base-antes-del-bot]] | Construir el panel base antes que el bot | Aceptado |
 | [[0015-coexistencia-bot-y-celular]] | Bot y celular en el mismo número (coexistencia) | Aceptado |
 | [[0016-franja-nominal-de-30-minutos]] | La franja de 30 minutos es nominal; la secretaria puede sobreagendar | Aceptado |
+| [[0017-horas-de-recordatorios]] | Horas de los recordatorios y alerta sin respuesta | Aceptado (provisional) |
 
 Las decisiones 0001 a 0012 salen de la propuesta de proyecto del 2026-10-10; se registraron como ADR el 2026-10-20.
 

@@ -2,7 +2,7 @@
 title: Integración con WhatsApp (Meta Cloud API)
 status: en-curso
 scope: src/lib/whatsapp/, src/modules/conversation/, src/app/api/whatsapp/
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 verified_commit: n/a
 ---
 
@@ -22,7 +22,7 @@ Probado con pruebas unitarias y contra Supabase local; todavía sin conexión a 
 - `src/modules/conversation/procesar.ts`: registra el mensaje (idempotente), aplica las barreras `BOT_ENABLED` y `WHATSAPP_TEST_NUMBERS`, respeta la pausa de la secretaria, corre la máquina, guarda el estado y envía.
 - El texto de los pasos de fecha de nacimiento y DUI no se guarda en `messages.body`; el DUI se cifra al recibirlo y nunca entra a `conversations.context`.
 - Bandeja: [[panel]] § `/panel/conversaciones`.
-- Pendiente: plantillas y aviso a la secretaria por WhatsApp (`aviso_caso_pendiente`), que necesitan plantillas aprobadas (Fase 2). Hoy el caso aparece en el panel.
+- Fase 2 (2026-12-28): envío de plantillas, botones de los recordatorios ([[reminders]]) y aviso a la secretaria (`casos.ts`) a los teléfonos de `staff_users` con rol `secretaria`. Falta que Meta apruebe las plantillas; hasta entonces el caso aparece en el panel.
 
 ## Estado de la cuenta (2026-10-20)
 
@@ -61,16 +61,17 @@ Probado con pruebas unitarias y contra Supabase local; todavía sin conexión a 
 - `POST /api/whatsapp/webhook`: eventos. Valida la firma `X-Hub-Signature-256` (HMAC SHA-256 del cuerpo sin modificar con `WHATSAPP_APP_SECRET`) antes de procesar. <!-- verify: encabezado y algoritmo contra la documentación vigente -->
 - Responder 200 rápido y procesar sin bloquear la respuesta.
 
-## Plantillas propuestas
+## Plantillas
 
-Categoría de utilidad, idioma español. Los textos finales se redactan y envían a aprobación cuanto antes porque Meta tarda.
+Categoría de utilidad, idioma `es`. **Todavía no se envían a Meta:** lo aprueba Alí. El texto aprobado debe coincidir con `src/config/content/recordatorios.ts`, y los botones deben ir en este orden, como respuestas rápidas.
 
-| Nombre | Cuándo | Botones |
+| Nombre | Texto | Botones |
 |---|---|---|
-| `confirmacion_cita` | Al agendar | Ninguno o Reprogramar / Cancelar |
-| `recordatorio_2_dias` | Dos días antes | Confirmar / Reprogramar / Cancelar |
-| `recordatorio_dia_cita` | El día de la cita | Confirmar / Cancelar |
-| `aviso_caso_pendiente` | Interno: avisa a la secretaria de un caso nuevo, enviado a su número | Ninguno |
+| `recordatorio_2_dias` | Recordatorio: {{1}} tiene cita en el consultorio el {{2}}. Por favor confirma si asistirá. | Confirmar / Reprogramar / Cancelar |
+| `recordatorio_dia_cita` | Te esperamos: la cita de {{1}} es el {{2}}. Si no podrá asistir, avísanos con el botón. | Confirmar / Cancelar |
+| `aviso_caso_pendiente` | Hay un caso pendiente en el panel: {{1}}. Entra al panel para atenderlo. | Ninguno |
+
+Ejemplos para Meta: {{1}} "Paciente de Prueba" y {{2}} "lunes 4 de enero a la 1:00 p.m."; en el aviso, {{1}} "El paciente pidió hablar con la clínica". `confirmacion_cita` no hace falta: el bot confirma dentro de la ventana de 24 horas.
 
 Reglas: sin información clínica, sin nombre de la especialidad del paciente ni diagnósticos; solo fecha, hora, lugar y nombre del paciente.
 

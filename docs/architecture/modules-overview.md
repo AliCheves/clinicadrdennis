@@ -2,7 +2,7 @@
 title: Módulos del monolito
 status: en-curso
 scope: src/modules/
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 verified_commit: n/a
 ---
 
@@ -19,7 +19,7 @@ El sistema es un monolito modular ([[0001-monolito-modular]]): un solo código b
 | `conversation` | Recibe el webhook de WhatsApp, lleva la máquina de estados del chat, envía mensajes, crea casos pendientes y alimenta la bandeja de respuestas de la secretaria ([[0011-numero-whatsapp-coexistencia]]) | `conversations`, `messages`, `handoff_requests` | en-curso: máquina de estados del bot (`bot/maquina.ts`), proceso del webhook (`procesar.ts`), bandeja (`bandeja.ts`), casos ([[whatsapp-integration]]) |
 | `agenda` | Reglas de disponibilidad, cálculo de huecos, reservar, reprogramar, cancelar | `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` | en-curso: horas libres (`disponibilidad.ts`), reglas de 14 días y 24 horas (`reglas.ts`), reserva del bot, cancelación y cambios desde Calendar (`reservas.ts`) |
 | `patients` | Pacientes, consentimiento, cifrado y búsqueda por DUI | `patients` | en-curso: búsqueda, ficha, DUI revelado con auditoría, alta desde el bot con DUI cifrado (`registro.ts`) |
-| `reminders` | Programa y envía recordatorios por WhatsApp y correo, con idempotencia | `reminders` | planificado |
+| `reminders` | Programa y envía recordatorios por WhatsApp y correo, con idempotencia | `reminders` | en-curso: horas (`reglas.ts`), pasada del cron y alerta sin respuesta (`ejecutar.ts`) ([[reminders]]) |
 | `sync` | Sincronización en dos vías con Google Calendar | `calendar_sync_state` | en-curso: lectura de títulos, cambios normalizados, estado y canal de avisos ([[google-calendar-sync]]) |
 | (transversal) | Personal del panel y auditoría | `staff_users`, `audit_log` | planificado |
 
@@ -37,12 +37,11 @@ conversation ──► agenda ──► sync
       │             │
       └──► patients └──► patients
 reminders ──► agenda
-reminders ──► conversation (solo para enviar plantillas)
+reminders ──► conversation (historial de plantillas y casos)
 ```
 
 ## Notas
 
-- `reminders` sigue vacío hasta la Fase 2.
 - `sync` no importa `agenda` (evita el ciclo): entrega cambios normalizados y `agenda` los escribe. El estado de la sincronización y el canal de avisos son de `sync`.
 - Cuando un módulo se implemente, cada uno recibe su propio documento con el esquema de [[CONVENTIONS]] y esta tabla se actualiza.
 
