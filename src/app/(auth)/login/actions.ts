@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { panel } from "@/config/content/panel";
-import { getStaff, homeFor } from "@/lib/auth";
+import { getSesion, homeFor } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase";
 
 export type EstadoLogin = { error: string | null };
@@ -16,10 +16,11 @@ export async function iniciarSesion(_prev: EstadoLogin, form: FormData): Promise
   const { error } = await supabase.auth.signInWithPassword({ email: correo, password: contrasena });
   if (error) return { error: panel.login.errorCredenciales };
 
-  const staff = await getStaff();
-  if (!staff) {
+  const sesion = await getSesion();
+  if (sesion.estado === "falta_segundo_paso") redirect("/login/verificar");
+  if (sesion.estado !== "ok") {
     await supabase.auth.signOut();
     return { error: panel.login.errorSinRol };
   }
-  redirect(homeFor(staff.role));
+  redirect(homeFor(sesion.staff.role));
 }

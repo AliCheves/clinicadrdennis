@@ -20,6 +20,22 @@ export const panel = {
     errorCredenciales: "Correo o contraseña incorrectos.",
     errorSinRol: "Esta cuenta no tiene acceso al panel.",
   },
+  dosPasos: {
+    titulo: "Verificar que es usted",
+    descripcion: "Escriba el código de 6 dígitos que muestra su aplicación de códigos.",
+    inscribir:
+      "Para proteger los datos de los pacientes, el panel pide un código además de la contraseña. Necesita una aplicación de códigos en su teléfono, como Google Authenticator.",
+    empezar: "Configurar ahora",
+    escanear: "Escanee este código con la aplicación y escriba los 6 dígitos que aparecen.",
+    qr: "Código QR para la aplicación de códigos",
+    clave: "¿No puede escanear? Escriba esta clave en la aplicación:",
+    codigo: "Código de 6 dígitos",
+    verificar: "Verificar",
+    verificando: "Verificando…",
+    salir: "Usar otra cuenta",
+    errorCodigo: "El código no es correcto o ya venció. Escriba el que aparece ahora.",
+    errorInscribir: "No se pudo iniciar la configuración. Intente de nuevo.",
+  },
   semana: {
     titulo: "Esta semana",
     descripcion: "Pacientes citados por día.",
