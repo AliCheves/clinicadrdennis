@@ -23,7 +23,8 @@ El código de la Fase 1 está listo y probado contra Supabase local. Para que el
 2. Aplicar las migraciones con `supabase db push`. La base está vacía: no hay datos de demostración en las migraciones.
 3. Variables del host: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PII_ENCRYPTION_KEY` y `PII_HASH_KEY` (32 bytes en base64, distintas, guardadas también en el gestor: sin ellas los DUI no se recuperan).
 4. Crear las cuentas del doctor y la secretaria en Supabase Auth y sus filas en `staff_users`.
-5. Antes de pacientes reales: autenticación en dos pasos ([[panel]]).
+5. Autenticación en dos pasos ([[panel]]): en Supabase, Authentication, confirmar que TOTP está activo. Entregar cada cuenta en persona y configurar el código en ese momento.
+6. Si alguien pierde el teléfono: Alí confirma quién es, borra su factor en Supabase (usuario, factores MFA) y la persona lo configura de nuevo al entrar.
 
 ## 3. Hosting
 

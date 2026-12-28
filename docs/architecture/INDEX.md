@@ -88,6 +88,7 @@ Estado general:
 | `/terminos` | `(public)` | Público | [[landing]] | implementado (borrador legal) |
 | `/robots.txt` | raíz | Público | [[landing]] | implementado |
 | `/login` | `(auth)` | Público (404 sin Supabase) | [[panel]] | implementado |
+| `/login/verificar` | `(auth)` | Personal con contraseña correcta | [[panel]] | implementado |
 | `/panel` | `(panel)` | Doctor y secretaria | [[panel]] | implementado |
 | `/panel/semana` | `(panel)` | Doctor | [[panel]] | implementado |
 | `/panel/agenda` | `(panel)` | Doctor y secretaria | [[panel]] | implementado (solo lectura) |
@@ -175,7 +176,7 @@ TRANSVERSAL
 | No está confirmado si el número es personal del doctor o una línea del consultorio | Abierto: confirmar antes de migrarlo | [[respuestas-doctor-cuestionario]] |
 | No está confirmado que exista un Excel de pacientes; los datos anteriores están en papel | Abierto | [[respuestas-doctor-cuestionario]] |
 | Datos personales y DUI | Abierto: validación legal pendiente | [[security-and-privacy]] |
-| Autenticación en dos pasos no implementada | Abierto: obligatoria antes de la Fase 3 (datos reales) | [[panel]] |
+| Cuenta del panel sin segundo paso configurado | Mitigado: obligatorio fuera de local; configurarlo al entregar cada cuenta | [[panel]] |
 | iCloud desaloja archivos del repositorio y cuelga las herramientas | Mitigado: ver la nota en [[testing-local-supabase]]; conviene sacar el repo de iCloud | [[testing-local-supabase]] |
 
 ---
