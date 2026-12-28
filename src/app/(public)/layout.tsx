@@ -32,6 +32,11 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       </main>
 
       <footer className="border-t border-borde">
+        {visibles.titular && (
+          <p className="mx-auto w-full max-w-3xl px-5 pt-6 text-texto-suave sm:px-8">
+            {site.pie.titular}: {visibles.titular}
+          </p>
+        )}
         <nav
           aria-label={site.pie.navegacion}
           className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-6 gap-y-1 px-5 py-6 text-base sm:px-8"

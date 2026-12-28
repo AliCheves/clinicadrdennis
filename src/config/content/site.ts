@@ -20,6 +20,7 @@ export const site = {
   botonWhatsAppAyuda: "Se abre WhatsApp en una ventana nueva",
   pie: {
     navegacion: "Enlaces legales",
+    titular: "Titular",
     privacidad: "Aviso de privacidad",
     terminos: "Términos de uso",
     inicio: "Inicio",
