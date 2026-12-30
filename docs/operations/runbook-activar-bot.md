@@ -9,6 +9,17 @@ last_updated: 2026-12-28
 
 El código de la Fase 1 está listo y probado contra Supabase local. Para que el bot conteste en WhatsApp hacen falta pasos en cuentas a nombre del doctor ([[environments-and-accounts]]). Ninguno se hace desde Claude Code sin el sí de Alí en ese momento (`AGENTS.md`, regla 8). Ningún valor secreto se escribe en este repositorio.
 
+## 0. Dominio propio
+
+Meta no acepta `clinicadrdennis.vercel.app` para verificar el negocio: es un dominio compartido (rechazado el 2026-12-28). El dominio del consultorio es `drdennisflores.com`.
+
+1. ~~Comprar el dominio.~~ Hecho el 2026-12-28 en Porkbun.
+2. ~~Conectarlo a Vercel.~~ Hecho el 2026-12-28 ([[runbook-desplegar-landing]] § Dominio).
+3. ~~Variable `NEXT_PUBLIC_SITE_URL=https://drdennisflores.com`.~~ Puesta el 2026-12-28 en producción; vale desde el siguiente despliegue: el enlace de privacidad del bot y los avisos de Calendar salen de ahí.
+4. Antes de enviar la verificación, publicar en la landing el nombre legal, la dirección y el teléfono confirmados por el doctor (`src/config/content/clinic.ts`). Hoy dice "Información en actualización". <!-- verify: qué datos del sitio compara Meta -->
+5. En Meta, poner `https://drdennisflores.com` como sitio web y repetir la verificación.
+6. En Resend, verificar el mismo dominio y usarlo en `RESEND_FROM_EMAIL`. Si Resend pide un SPF en la raíz, unirlo al que ya existe en Porkbun: un nombre solo puede tener un registro SPF.
+
 ## 1. Google Calendar (cuenta del doctor)
 
 1. En la cuenta Gmail del doctor, crear un calendario aparte para las citas, por ejemplo "Citas consultorio", y compartirlo con edición con la secretaria y con Alí ([[fase-1-auditoria]], decisión 7). Si se usa el calendario principal, sus eventos personales aparecerían como citas sin vincular.
@@ -23,7 +34,8 @@ El código de la Fase 1 está listo y probado contra Supabase local. Para que el
 2. Aplicar las migraciones con `supabase db push`. La base está vacía: no hay datos de demostración en las migraciones.
 3. Variables del host: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PII_ENCRYPTION_KEY` y `PII_HASH_KEY` (32 bytes en base64, distintas, guardadas también en el gestor: sin ellas los DUI no se recuperan).
 4. Crear las cuentas del doctor y la secretaria en Supabase Auth y sus filas en `staff_users`.
-5. Antes de pacientes reales: autenticación en dos pasos ([[panel]]).
+5. Autenticación en dos pasos ([[panel]]): en Supabase, Authentication, confirmar que TOTP está activo. Entregar cada cuenta en persona y configurar el código en ese momento.
+6. Si alguien pierde el teléfono: Alí confirma quién es, borra su factor en Supabase (usuario, factores MFA) y la persona lo configura de nuevo al entrar.
 
 ## 3. Hosting
 

@@ -2,7 +2,7 @@
 title: Runbook — Desplegar la landing en Vercel
 status: en-curso
 scope: despliegue de la landing pública (Fase 0)
-last_updated: 2026-11-25
+last_updated: 2026-12-28
 ---
 
 # Runbook — Desplegar la landing en Vercel
@@ -22,12 +22,23 @@ Pasos para que Alí conecte el repositorio desde su cuenta de Vercel y obtenga l
 Hecho el 2026-11-25:
 
 - Proyecto `clinicadrdennis`, conectado a `AliCheves/clinicadrdennis`, rama `main`, Node 24.x.
-- Sin variables de entorno.
-- URL de producción: `https://clinicadrdennis.vercel.app`.
+- Variable en producción: `NEXT_PUBLIC_SITE_URL` (2026-12-28).
+- URL de producción: `https://drdennisflores.com`. `https://clinicadrdennis.vercel.app` sigue funcionando.
 
 Cada fusión a `main` despliega sola.
 
 > **Cuidado al importar.** Si Vercel ofrece "Clone" o crear un repositorio nuevo, **no** lo aceptes: crea una copia del código en otro repositorio y los cambios de `clinicadrdennis` dejan de desplegarse. El 2026-11-25 pasó así: se creó `AliCheves/dashdrdennis` como copia. Se corrigió renombrando el proyecto y conectándolo al repositorio correcto. Si el repositorio no aparece al importar, dale acceso en GitHub → Settings → Applications → Vercel → **Configure** → Repository access.
+
+## Dominio
+
+`drdennisflores.com`, conectado el 2026-12-28. El DNS se administra en Porkbun:
+
+| Nombre | Tipo | Valor |
+|---|---|---|
+| raíz | A | `216.198.79.1` |
+| `www` | CNAME | `f106d81ce9664f36.vercel-dns-017.com` |
+
+`www` redirige a la raíz (308). No borrar los MX ni el TXT de SPF de la raíz: son el reenvío de correo de Porkbun.
 
 ## Conectar el repositorio
 
@@ -44,12 +55,12 @@ Cada fusión a `main` despliega sola.
 - [ ] Ver el código fuente de la página y confirmar que tiene `<meta name="robots" content="noindex, nofollow">` mientras falten datos.
 - [ ] En **Settings → Analytics / Speed Insights**: dejarlos **apagados** (la landing promete no usar analítica).
 - [ ] Anotar la URL en [[environments-and-accounts]] (fila "Hosting de la aplicación") y en [[runbook-meta-whatsapp-setup]].
-- [ ] Usar la URL en Meta: "Editar información del negocio" → sitio web. La política de privacidad es `https://<proyecto>.vercel.app/privacidad`.
+- [ ] **No sirve la URL `*.vercel.app` para verificar el negocio** (Meta la rechazó el 2026-12-28): hace falta dominio propio, [[runbook-activar-bot]] § 0. Con el dominio, usar la URL en Meta: "Editar información del negocio" → sitio web. La política de privacidad es `https://drdennisflores.com/privacidad`.
 - [ ] Entrada en [[CHANGELOG]].
 
 ## Más adelante
 
-- Dominio propio a nombre del doctor ([[environments-and-accounts]]): se agrega en **Settings → Domains** sin cambiar el código.
+- Confirmar a nombre de quién está registrado el dominio y renovarlo antes del 2027-12-28.
 - Antes del piloto con pacientes reales ([[README-planes]], Fase 3): migrar a Pro u otro host y revisar [[0002-runtime-del-backend]].
 
 ## Conexiones

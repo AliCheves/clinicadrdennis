@@ -2,7 +2,7 @@
 title: Panel del doctor y la secretaria
 status: en-curso
 scope: src/app/(auth)/, src/app/(panel)/, src/lib/auth/, src/lib/supabase/, src/modules/agenda, src/modules/patients, src/modules/conversation, src/config/content/panel.ts
-last_updated: 2026-12-21
+last_updated: 2026-12-28
 verified_commit: 7755854
 ---
 
@@ -17,7 +17,7 @@ Panel web para el personal del consultorio. En la Fase 0.5 trabaja con datos fic
 Todo el acceso a datos pasa por el servidor con la sesión del usuario: RLS es la segunda barrera ([[0010-acceso-a-datos-solo-por-servidor]]).
 
 Estado: implementado lo de la Fase 0.5. Pendiente:
-- Autenticación en dos pasos (TOTP), que se exige desde la Fase 3.
+- Autenticación en dos pasos (TOTP), obligatoria fuera de local.
 - Editar citas y crear pacientes desde el panel. La bandeja ya responde (Fase 1).
 
 ---
@@ -118,14 +118,17 @@ RootLayout (src/app/layout.tsx)
 
 ## Notas
 
-- **Dos pasos (TOTP): no implementado todavía.** La auditoría lo proponía para esta fase y exigirlo desde la Fase 3 (D2). Queda como requisito antes de operar con datos reales.
+- **Dos pasos (TOTP), desde el 2026-12-28.** En `/login/verificar`, con una aplicación de códigos. Fuera de local es obligatorio desde el primer ingreso; en local solo se pide a quien ya lo configuró, para no estorbar la demostración (D2).
+  - La base también lo exige: con un factor verificado, `current_staff_role()` devuelve nulo si la sesión es solo de contraseña, así que la API REST no entrega nada.
+  - Límite conocido: antes de que la persona configure el suyo, quien tenga su contraseña podría configurarlo primero. Hay que hacerlo al entregar la cuenta.
+  - Teléfono perdido: [[runbook-activar-bot]] § Supabase.
 - Las citas canceladas se muestran tachadas, no con opacidad, para cumplir contraste AA.
 - **Diseño (2026-12-01, pedido del doctor en la demo):**
   - Barra lateral fija desde `lg`, con íconos (`_components/iconos.tsx`) y el usuario y "Cerrar sesión" abajo. En móvil, la misma navegación es una fila desplazable y el botón de salir es compacto (con `aria-label`).
   - Paleta propia del panel con la clase `.zona-panel` en `globals.css`: fondo, bordes y textos neutros más fríos, en claro y oscuro. El acento y los tonos de estado se comparten con la landing, que no cambia.
   - Cada cita lleva una franja lateral del color de su estado (`barraCita`) y las insignias llevan un punto. Totales de la semana en rejilla, con el total destacado. El día de hoy va con el encabezado en color de acento.
   - En Casos, "Asignarme" es el botón principal y los filtros son píldoras. El login usa la misma paleta.
-- `getStaff()` llama a `connection()`: el panel siempre se arma por petición. Así se eliminó el aviso "blocking-prerender-current-time", que ya salía antes del rediseño en `/panel/semana` y `/panel/agenda`.
+- `getSesion()` (antes `getStaff()`) llama a `connection()`: el panel siempre se arma por petición. Así se eliminó el aviso "blocking-prerender-current-time", que ya salía antes del rediseño en `/panel/semana` y `/panel/agenda`.
 - La prueba "la secretaria se asigna un caso abierto" consume un caso por corrida: tras unas tres corridas hay que repetir `npm run db:demo`.
 - El aviso "Datos de demostración" aparece cuando la URL de Supabase es local.
 

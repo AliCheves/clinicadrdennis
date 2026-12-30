@@ -20,6 +20,16 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-28 — Meta rechaza la dirección de Vercel
+
+- La verificación del negocio no acepta `clinicadrdennis.vercel.app` por ser un dominio compartido. Se compró `drdennisflores.com` en Porkbun y ya sirve el sitio por https, con `www` redirigido. Por confirmar: a nombre de quién quedó. Pasos en [[runbook-activar-bot]] § 0.
+
+## 2026-12-28 — Segundo paso del login
+
+- El panel pide un código de una aplicación además de la contraseña. Obligatorio fuera de local ([[panel]]).
+- La base también lo exige, porque la clave anónima es pública: una contraseña robada no permite leer pacientes por la API.
+- Migración `20261228000002_dos_pasos.sql`, sin dependencias nuevas. Verificación: Vitest 85/85, pgTAP 43/43, Playwright del panel 12/12.
+
 ## 2026-12-28 — Datos del consultorio en el sitio
 
 - Alí autorizó publicar nombre, titular, dirección y horario ([[landing]]). Hacen falta para la verificación de Meta.

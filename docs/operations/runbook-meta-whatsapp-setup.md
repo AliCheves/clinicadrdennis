@@ -2,7 +2,7 @@
 title: Runbook — Alta de WhatsApp Business en Meta
 status: en-curso
 scope: portafolio de Meta, app, número, plantillas, webhook
-last_updated: 2026-11-25
+last_updated: 2026-12-28
 ---
 
 # Runbook — Alta de WhatsApp Business en Meta
@@ -36,7 +36,7 @@ Pasos para dejar la cuenta lista, en el orden que evita cerrar puertas. El núme
 
 ## Trámites que toman días
 
-- [ ] Iniciar la verificación de Meta Business con los documentos del doctor.
+- [ ] Iniciar la verificación de Meta Business con los documentos del doctor. Requiere dominio propio: [[runbook-activar-bot]] § 0.
 - [ ] Agregar el método de pago.
 - [ ] Crear un usuario del sistema y generar su token permanente. Guardarlo en un gestor de contraseñas, nunca en el chat ni en el repositorio.
 - [ ] Redactar y enviar a aprobación las plantillas de [[whatsapp-integration]], incluida la de aviso a la secretaria.

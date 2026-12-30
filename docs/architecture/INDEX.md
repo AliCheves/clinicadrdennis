@@ -12,7 +12,7 @@ Punto de entrada único a la documentación. El sistema permite a los pacientes 
 
 Estado general:
 
-- **Fase 0 cerrada:** landing desplegada en `clinicadrdennis.vercel.app`.
+- **Fase 0 cerrada:** landing desplegada en `drdennisflores.com`.
 - **Fase 0.5 fusionada** el 2026-12-21: esquema con RLS, DUI cifrado y auditado, login por rol y panel.
 - **Fase 1 implementada** y fusionada el 2026-12-21: webhook de WhatsApp, bot de agendar, consultar, reprogramar y cancelar, sincronización con Google Calendar y bandeja de la secretaria. Probada contra Supabase local; falta conectar las cuentas del doctor ([[runbook-activar-bot]]).
 - **Fase 2 implementada:** recordatorios por WhatsApp y correo, confirmación y alerta sin respuesta ([[reminders]]). Falta la aprobación de las plantillas y conectar las cuentas.
@@ -88,6 +88,7 @@ Estado general:
 | `/terminos` | `(public)` | Público | [[landing]] | implementado (borrador legal) |
 | `/robots.txt` | raíz | Público | [[landing]] | implementado |
 | `/login` | `(auth)` | Público (404 sin Supabase) | [[panel]] | implementado |
+| `/login/verificar` | `(auth)` | Personal con contraseña correcta | [[panel]] | implementado |
 | `/panel` | `(panel)` | Doctor y secretaria | [[panel]] | implementado |
 | `/panel/semana` | `(panel)` | Doctor | [[panel]] | implementado |
 | `/panel/agenda` | `(panel)` | Doctor y secretaria | [[panel]] | implementado (solo lectura) |
@@ -175,7 +176,7 @@ TRANSVERSAL
 | No está confirmado si el número es personal del doctor o una línea del consultorio | Abierto: confirmar antes de migrarlo | [[respuestas-doctor-cuestionario]] |
 | No está confirmado que exista un Excel de pacientes; los datos anteriores están en papel | Abierto | [[respuestas-doctor-cuestionario]] |
 | Datos personales y DUI | Abierto: validación legal pendiente | [[security-and-privacy]] |
-| Autenticación en dos pasos no implementada | Abierto: obligatoria antes de la Fase 3 (datos reales) | [[panel]] |
+| Cuenta del panel sin segundo paso configurado | Mitigado: obligatorio fuera de local; configurarlo al entregar cada cuenta | [[panel]] |
 | iCloud desaloja archivos del repositorio y cuelga las herramientas | Mitigado: ver la nota en [[testing-local-supabase]]; conviene sacar el repo de iCloud | [[testing-local-supabase]] |
 
 ---
