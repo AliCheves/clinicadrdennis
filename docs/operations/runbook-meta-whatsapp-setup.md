@@ -2,12 +2,12 @@
 title: Runbook — Alta de WhatsApp Business en Meta
 status: en-curso
 scope: portafolio de Meta, app, número, plantillas, webhook
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Runbook — Alta de WhatsApp Business en Meta
 
-Pasos para dejar la cuenta lista, en el orden que evita cerrar puertas. El número real no se registra en la API hasta decidir [[0011-numero-whatsapp-coexistencia]]. Las cuentas quedan a nombre del doctor ([[environments-and-accounts]]).
+Pasos para dejar la cuenta lista, en el orden que evita cerrar puertas. El número real no se registra en la API a mano: se conecta por coexistencia (§ Número real). Las cuentas quedan a nombre del doctor ([[environments-and-accounts]]).
 
 ## Antes de salir
 
@@ -41,22 +41,25 @@ Pasos para dejar la cuenta lista, en el orden que evita cerrar puertas. El núme
 - [ ] Crear un usuario del sistema y generar su token permanente. Guardarlo en un gestor de contraseñas, nunca en el chat ni en el repositorio.
 - [ ] Redactar y enviar a aprobación las plantillas de [[whatsapp-integration]], incluida la de aviso a la secretaria.
 
-## Decisión sobre el número real
+## Número real: bot y celular a la vez
 
-- [x] Decidido el 2026-11-25: opción C de [[0011-numero-whatsapp-coexistencia]]. El número pasa solo a la Cloud API y la secretaria responde desde la bandeja del panel.
-- [ ] No registrar el número hasta que el webhook (Fase 1) y la bandeja estén listos y probados. Mientras tanto sigue en la app WhatsApp Business del teléfono.
-- [ ] No conectar el número a Meta Business Suite, a una página de Facebook ni a ningún portafolio antes del corte.
-- [ ] Planificar el corte con el doctor y la secretaria:
-  - Fecha y hora fuera del horario de consulta.
-  - Respaldo de los chats del teléfono.
-  - Aviso a pacientes con conversaciones abiertas.
-  - Prueba de recepción y respuesta desde el panel inmediatamente después.
-- [ ] El día del corte, con autorización explícita de Alí:
-  1. Agregar el número a la cuenta de WhatsApp del portafolio.
-  2. Verificarlo con un código por SMS o llamada.
-  3. Registrarlo en la Cloud API.
-  4. Suscribir el webhook.
-  5. Agregar el método de pago.
+El camino es la coexistencia ([[0015-coexistencia-bot-y-celular]], aceptada el 2026-12-01). **No agregar ni registrar el número a mano en la Cloud API**: eso lo saca de la app del celular. Ese camino es solo el respaldo ([[0011-numero-whatsapp-coexistencia]], opción C) y necesita la autorización explícita de Alí.
+
+Requisitos según la documentación de Meta consultada el 2026-12-30:
+
+- La app que conecta el número debe ser de un Tech Provider o de un socio, y usar Embedded Signup con registro de sesión. Webhook suscrito además a `account_update`, `history`, `smb_app_state_sync` y `smb_message_echoes`.
+- Tech Provider: negocio verificado y después App Review con acceso avanzado a `whatsapp_business_messaging` y `whatsapp_business_management`. Un video por permiso: un mensaje enviado y recibido, y una plantilla creada. Meta indica unas 24 horas de revisión en promedio.
+- App WhatsApp Business 2.24.17 o superior; el número no puede estar en una página de Facebook ni en un portafolio.
+- "WhatsApp Business app login" es otra vía, en beta: exige que Meta autorice la configuración a través de un representante. No contar con ella.
+- <!-- verify: ninguna página de Meta dice si un Tech Provider puede conectar su propio número --> Si Meta no lo permite: un proveedor con coexistencia (costo mensual, decisión de Alí) o la opción C.
+
+Pasos:
+
+- [ ] Ahora: ícono, categoría y `https://drdennisflores.com/privacidad` en la configuración de la app.
+- [ ] Ahora: número de pruebas, y grabar con él los dos videos.
+- [ ] Ahora: actualizar la app WhatsApp Business del celular.
+- [ ] Con el negocio verificado: enviar App Review, con el sí de Alí.
+- [ ] Con App Review aprobado: página de Embedded Signup y conexión del número, con la autorización explícita de Alí. Fuera del horario de consulta y con respaldo de los chats.
 
 ## Google
 
@@ -72,6 +75,7 @@ Ver [[2026-10-20-sesion-clinica]].
 - [[whatsapp-integration]]
 - [[environments-and-accounts]]
 - [[0011-numero-whatsapp-coexistencia]]
+- [[0015-coexistencia-bot-y-celular]]
 - [[runbook-rotar-token]]
 - [[fase-0-cimientos]]
 - [[runbook-desplegar-landing]]

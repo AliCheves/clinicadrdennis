@@ -2,7 +2,7 @@
 title: Planes y auditorías por fase
 status: en-curso
 scope: docs/plans/
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Planes y auditorías por fase
@@ -19,7 +19,7 @@ Cada fase tiene tres piezas, igual que en el autódromo (auditoría de solo lect
 |---|---|---|---|
 | 0 — Cimientos | Repositorio, vault, landing pública, Supabase local, CI | [[fase-0-cimientos]] | Cerrada y desplegada |
 | 0.5 — Esquema y panel base | Migraciones, RLS, cifrado del DUI, login y panel con datos ficticios | [[fase-0-5-esquema-y-panel]] | Fusionada el 2026-12-21; TOTP implementado el 2026-12-28 |
-| 1 — Agendar | Bot de agendar, consultar y cancelar; sincronización con Calendar; bandeja de respuestas de la secretaria en el panel; coexistencia con la app del celular cuando Meta apruebe ([[0015-coexistencia-bot-y-celular]]) | [[fase-1-agendar]] ([[fase-1-auditoria]]) | Fusionada el 2026-12-21; falta activar cuentas |
+| 1 — Agendar | Bot de agendar, consultar y cancelar; sincronización con Calendar; bandeja de respuestas de la secretaria en el panel; coexistencia con la app del celular cuando Meta apruebe ([[0015-coexistencia-bot-y-celular]]) | [[fase-1-agendar]] ([[fase-1-auditoria]]) | Fusionada el 2026-12-21; ecos del celular implementados el 2026-12-30; falta activar cuentas |
 | 2 — Recordatorios | Plantillas aprobadas, recordatorios a 2 días y el mismo día, confirmación | [[fase-2-recordatorios]] ([[fase-2-auditoria]]) | Implementada; falta activar cuentas y plantillas |
 | 3 — Piloto | Pacientes reales con el consultorio, ajustes, capacitación | Por redactar | Planificada |
 | 4 — Expediente clínico | Expediente y resumen para aseguradoras. Requiere validación legal antes | Por redactar | Planificada |

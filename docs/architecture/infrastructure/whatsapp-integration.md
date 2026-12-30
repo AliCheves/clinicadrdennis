@@ -2,7 +2,7 @@
 title: Integración con WhatsApp (Meta Cloud API)
 status: en-curso
 scope: src/lib/whatsapp/, src/modules/conversation/, src/app/api/whatsapp/
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 verified_commit: n/a
 ---
 
@@ -23,6 +23,7 @@ Probado con pruebas unitarias y contra Supabase local; todavía sin conexión a 
 - El texto de los pasos de fecha de nacimiento y DUI no se guarda en `messages.body`; el DUI se cifra al recibirlo y nunca entra a `conversations.context`.
 - Bandeja: [[panel]] § `/panel/conversaciones`.
 - Fase 2 (2026-12-28): envío de plantillas, botones de los recordatorios ([[reminders]]) y aviso a la secretaria (`casos.ts`) a los teléfonos de `staff_users` con rol `secretaria`. Falta que Meta apruebe las plantillas; hasta entonces el caso aparece en el panel.
+- Ecos del celular (2026-12-30, `ecos.ts`): lo que la secretaria escribe en la app de WhatsApp Business (`smb_message_echoes`) queda en el historial y pausa el bot ([[0018-turno-entre-bot-y-celular]]). Falta Embedded Signup, que necesita la app de Meta aprobada.
 
 ## Estado de la cuenta (2026-10-20)
 
@@ -87,6 +88,7 @@ Reglas: sin información clínica, sin nombre de la especialidad del paciente ni
 
 - Fuera de la ventana de 24 h solo se pueden enviar plantillas aprobadas.
 - Mensaje duplicado: se descarta por `wa_message_id`.
+- La secretaria contesta desde el celular o el panel: el bot calla hasta 24 horas después de su última respuesta, o mientras haya un caso abierto.
 - Si el bot no entiende dos veces seguidas, crea un caso pendiente.
 - Si Meta rechaza una plantilla, el recordatorio de WhatsApp pasa a `fallido` y el de correo sigue ([[reminders]]).
 
@@ -122,3 +124,4 @@ Reglas: sin información clínica, sin nombre de la especialidad del paciente ni
 - [[0005-whatsapp-cloud-api-directo]]
 - [[0011-numero-whatsapp-coexistencia]]
 - [[0015-coexistencia-bot-y-celular]]
+- [[0018-turno-entre-bot-y-celular]]

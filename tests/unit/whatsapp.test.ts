@@ -84,9 +84,40 @@ describe("lectura del webhook", () => {
 
   it("lee estados de entrega e ignora lo que no es de WhatsApp", () => {
     expect(leerWebhook(envolver({ statuses: [{ id: "w9", status: "read" }] })).estados).toEqual([{ waMessageId: "w9", estado: "read" }]);
-    expect(leerWebhook({ object: "page" })).toEqual({ mensajes: [], estados: [] });
-    expect(leerWebhook(null)).toEqual({ mensajes: [], estados: [] });
+    expect(leerWebhook({ object: "page" })).toEqual({ mensajes: [], estados: [], ecos: [] });
+    expect(leerWebhook(null)).toEqual({ mensajes: [], estados: [], ecos: [] });
     expect(leerWebhook(envolver({ messages: [{ id: "w1", from: "no-es-telefono", type: "text" }] })).mensajes).toEqual([]);
+  });
+});
+
+describe("ecos del celular", () => {
+  const ecosDe = (message_echoes: unknown[], field = "smb_message_echoes") =>
+    leerWebhook({
+      object: "whatsapp_business_account",
+      entry: [{ changes: [{ field, value: { messaging_product: "whatsapp", message_echoes } }] }],
+    });
+  const base = { from: "50370000009", to: "50370000001", timestamp: "1766300000" };
+
+  it("lee textos, fotos, ediciones y borrados", () => {
+    const { ecos, mensajes } = ecosDe([
+      { ...base, id: "e1", type: "text", text: { body: "Buenas tardes" } },
+      { ...base, id: "e2", type: "image", image: { id: "x" } },
+      { ...base, id: "e3", type: "edit", edit: { original_message_id: "e1", message: { type: "text", text: { body: "Buenos días" } } } },
+      { ...base, id: "e4", type: "revoke", revoke: { original_message_id: "e1" } },
+    ]);
+    const instante = new Date(1766300000 * 1000);
+    expect(mensajes).toEqual([]);
+    expect(ecos).toEqual([
+      { tipo: "mensaje", waMessageId: "e1", telefono: "50370000001", instante, texto: "Buenas tardes" },
+      { tipo: "mensaje", waMessageId: "e2", telefono: "50370000001", instante, texto: null },
+      { tipo: "edicion", waMessageId: "e1", texto: "Buenos días" },
+      { tipo: "borrado", waMessageId: "e1" },
+    ]);
+  });
+
+  it("ignora ecos incompletos, el historial y los contactos", () => {
+    expect(ecosDe([{ ...base, type: "text" }, { ...base, id: "e5", to: "grupo", type: "text" }, { ...base, id: "e6", type: "revoke" }]).ecos).toEqual([]);
+    expect(ecosDe([{ ...base, id: "e7", type: "text", text: { body: "x" } }], "history")).toEqual({ mensajes: [], estados: [], ecos: [] });
   });
 });
 

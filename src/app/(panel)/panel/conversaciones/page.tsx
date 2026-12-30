@@ -87,12 +87,12 @@ export default async function ConversacionesPage({ searchParams }: PageProps<"/p
                         }`}
                       >
                         <p className="text-xs font-bold">
-                          {m.direccion === "in" ? t.paciente : (m.enviadoPor ?? t.bot)}
+                          {m.direccion === "in" ? t.paciente : (m.enviadoPor ?? (m.desdeCelular ? t.celular : t.bot))}
                         </p>
                         {m.texto !== null ? (
                           <p className="break-words whitespace-pre-line">{m.texto}</p>
                         ) : (
-                          <p className="text-sm italic opacity-80">{t.mensajeOmitido}</p>
+                          <p className="text-sm italic opacity-80">{m.desdeCelular ? t.celularOmitido : t.mensajeOmitido}</p>
                         )}
                         <p className="mt-1 text-right text-xs opacity-80">{etiquetaFechaHora(m.fecha)}</p>
                       </div>

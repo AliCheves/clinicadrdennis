@@ -4,7 +4,7 @@
 import { after } from "next/server";
 import { firmaValida, getWhatsAppConfig, leerWebhook } from "@/lib/whatsapp";
 import { createServiceSupabase, getServiceConfig } from "@/lib/supabase/servicio";
-import { procesarMensaje, registrarEstados } from "@/modules/conversation";
+import { procesarEco, procesarMensaje, registrarEstados } from "@/modules/conversation";
 import { calendarioDisponible } from "@/modules/sync";
 
 const noExiste = () => new Response("Not found", { status: 404 });
@@ -39,11 +39,19 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Bad request", { status: 400 });
   }
-  const { mensajes, estados } = leerWebhook(datos);
+  const { mensajes, estados, ecos } = leerWebhook(datos);
 
   after(async () => {
     const db = createServiceSupabase();
     const deps = { db, cal: calendarioDisponible(), config, enlacePrivacidad: enlacePrivacidad() };
+    // Primero los ecos: si la secretaria ya contestó desde el celular, el bot no se mete.
+    for (const eco of ecos) {
+      try {
+        await procesarEco(db, eco);
+      } catch {
+        console.error("whatsapp: no se pudo registrar un mensaje del celular");
+      }
+    }
     for (const m of mensajes) {
       try {
         await procesarMensaje(deps, m);

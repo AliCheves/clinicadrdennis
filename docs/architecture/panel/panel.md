@@ -2,7 +2,7 @@
 title: Panel del doctor y la secretaria
 status: en-curso
 scope: src/app/(auth)/, src/app/(panel)/, src/lib/auth/, src/lib/supabase/, src/modules/agenda, src/modules/patients, src/modules/conversation, src/config/content/panel.ts
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 verified_commit: 7755854
 ---
 
@@ -59,7 +59,7 @@ Estado: implementado lo de la Fase 0.5. Pendiente:
 | `/panel/sin-vincular` | Ambos | Citas con `patient_id` nulo desde la semana actual, con el título de Calendar |
 | `/panel/pacientes` | Ambos | Búsqueda `?q=` por nombre o teléfono (mínimo 2 caracteres) |
 | `/panel/pacientes/[id]` | Ambos | Contacto, próximas citas e historial. DUI: la secretaria ve "Registrado"; el doctor tiene el botón "Ver DUI" (auditado) |
-| `/panel/conversaciones` | Ambos | Bandeja con `?c=<id>`: responder (ventana de 24 horas abierta) y "Devolver al asistente". Mientras el personal tiene la conversación, el bot no contesta. Los mensajes con fecha de nacimiento o DUI se muestran como omitidos |
+| `/panel/conversaciones` | Ambos | Bandeja con `?c=<id>`: responder (ventana de 24 horas abierta) y "Devolver al asistente". Mientras el personal tiene la conversación, el bot no contesta; vuelve 24 horas después de la última respuesta si no hay un caso abierto ([[0018-turno-entre-bot-y-celular]]). Lo enviado desde el celular aparece como "Consultorio (celular)". Los mensajes con fecha de nacimiento o DUI se muestran como omitidos |
 
 ### Árbol de componentes
 
