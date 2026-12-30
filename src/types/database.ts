@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "body": string | null,"conversation_id": string,"created_at": string,"delivery_status": string | null,"direction": string,"id": string,"kind": string,"sent_by": string | null,"wa_message_id": string | null
+                    "body": string | null,"conversation_id": string,"created_at": string,"delivery_status": string | null,"direction": string,"from_app": boolean,"id": string,"kind": string,"sent_by": string | null,"wa_message_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"conversation_id": string,"created_at"?: string,"delivery_status"?: string | null,"direction": string,"id"?: string,"kind": string,"sent_by"?: string | null,"wa_message_id"?: string | null
+                    "body"?: string | null,"conversation_id": string,"created_at"?: string,"delivery_status"?: string | null,"direction": string,"from_app"?: boolean,"id"?: string,"kind": string,"sent_by"?: string | null,"wa_message_id"?: string | null
                   }
                   Update: {
-                    "body"?: string | null,"conversation_id"?: string,"created_at"?: string,"delivery_status"?: string | null,"direction"?: string,"id"?: string,"kind"?: string,"sent_by"?: string | null,"wa_message_id"?: string | null
+                    "body"?: string | null,"conversation_id"?: string,"created_at"?: string,"delivery_status"?: string | null,"direction"?: string,"from_app"?: boolean,"id"?: string,"kind"?: string,"sent_by"?: string | null,"wa_message_id"?: string | null
                   }
                   Relationships: [
                     {

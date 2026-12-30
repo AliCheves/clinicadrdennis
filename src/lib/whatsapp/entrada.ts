@@ -18,6 +18,13 @@ export type EstadoDeEntrega = {
   estado: string;
 };
 
+// Lo que la secretaria hace en la app de WhatsApp Business del mismo número (coexistencia, ADR-0015).
+// `texto: null` es un mensaje sin texto (foto, documento).
+export type Eco =
+  | { tipo: "mensaje"; waMessageId: string; telefono: string; instante: Date; texto: string | null }
+  | { tipo: "edicion"; waMessageId: string; texto: string | null }
+  | { tipo: "borrado"; waMessageId: string };
+
 type Obj = Record<string, unknown>;
 const esObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const texto = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -46,25 +53,57 @@ function leerEntrada(m: Obj): Entrada {
   return { tipo: "otro" };
 }
 
-export function leerWebhook(cuerpo: unknown): { mensajes: MensajeEntrante[]; estados: EstadoDeEntrega[] } {
+const textoDe = (m: Obj): string | null => (m.type === "text" && esObj(m.text) ? texto(m.text.body) : null);
+
+function instanteDe(m: Obj): Date {
+  const ts = Number(texto(m.timestamp));
+  return Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000) : new Date();
+}
+
+function leerEco(m: Obj): Eco | null {
+  if (m.type === "revoke" || m.type === "edit") {
+    const detalle = m[m.type];
+    const original = esObj(detalle) ? texto(detalle.original_message_id) : null;
+    if (!esObj(detalle) || !original) return null;
+    if (m.type === "revoke") return { tipo: "borrado", waMessageId: original };
+    return { tipo: "edicion", waMessageId: original, texto: esObj(detalle.message) ? textoDe(detalle.message) : null };
+  }
+  const id = texto(m.id);
+  const para = texto(m.to);
+  if (!id || !para || !/^\d{8,15}$/.test(para)) return null;
+  return { tipo: "mensaje", waMessageId: id, telefono: para, instante: instanteDe(m), texto: textoDe(m) };
+}
+
+export type Webhook = { mensajes: MensajeEntrante[]; estados: EstadoDeEntrega[]; ecos: Eco[] };
+
+// `history` y `smb_app_state_sync` se ignoran a propósito: no se copian chats viejos ni contactos (ADR-0018).
+export function leerWebhook(cuerpo: unknown): Webhook {
   const mensajes: MensajeEntrante[] = [];
   const estados: EstadoDeEntrega[] = [];
-  if (!esObj(cuerpo) || cuerpo.object !== "whatsapp_business_account") return { mensajes, estados };
+  const ecos: Eco[] = [];
+  if (!esObj(cuerpo) || cuerpo.object !== "whatsapp_business_account") return { mensajes, estados, ecos };
 
   for (const entry of lista(cuerpo.entry)) {
     if (!esObj(entry)) continue;
     for (const change of lista(entry.changes)) {
-      if (!esObj(change) || change.field !== "messages" || !esObj(change.value)) continue;
+      if (!esObj(change) || !esObj(change.value)) continue;
+      if (change.field === "smb_message_echoes") {
+        for (const m of lista(change.value.message_echoes)) {
+          const eco = esObj(m) ? leerEco(m) : null;
+          if (eco) ecos.push(eco);
+        }
+        continue;
+      }
+      if (change.field !== "messages") continue;
       for (const m of lista(change.value.messages)) {
         if (!esObj(m)) continue;
         const id = texto(m.id);
         const de = texto(m.from);
-        const ts = Number(texto(m.timestamp));
         if (!id || !de || !/^\d{8,15}$/.test(de)) continue;
         mensajes.push({
           waMessageId: id,
           telefono: de,
-          instante: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000) : new Date(),
+          instante: instanteDe(m),
           entrada: leerEntrada(m),
         });
       }
@@ -76,5 +115,5 @@ export function leerWebhook(cuerpo: unknown): { mensajes: MensajeEntrante[]; est
       }
     }
   }
-  return { mensajes, estados };
+  return { mensajes, estados, ecos };
 }

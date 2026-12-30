@@ -2,7 +2,7 @@
 title: Esquema de base de datos
 status: en-curso
 scope: supabase/migrations/, supabase/tests/database/, src/types/database.ts
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 verified_commit: 7755854
 ---
 
@@ -21,6 +21,7 @@ PostgreSQL gestionado en Supabase. Doce tablas: personal del panel, pacientes, t
 - Fase 1 (`20261221000001_fase_1_agendar.sql`): `conversations.paused_at`, trigger de `updated_at` en `conversations`, `UPDATE` de `dui_encrypted` y `dui_hash` revocado al navegador, y `reservar_cita_bot()` (solo `service_role`, bloqueo asesor por día, sin traslapes entre citas activas). Pruebas en `supabase/tests/database/fase1.test.sql`.
 - Fase 2 (`20261228000001_fase_2_recordatorios.sql`): `reminders.cita_at`, `claimed_at` y `no_reply_checked_at`, y `reclamar_recordatorio()` (solo `service_role`). Pruebas en `supabase/tests/database/fase2.test.sql`.
 - Dos pasos (`20261228000002_dos_pasos.sql`): `current_staff_role()` exige `aal2` a quien tiene un segundo factor verificado. Pruebas en `supabase/tests/database/dos_pasos.test.sql`.
+- Ecos del celular (`20261230000001_ecos_del_celular.sql`): `messages.from_app`, verdadero si el mensaje salió de la app de WhatsApp Business. Exige saliente y sin `sent_by` ([[0018-turno-entre-bot-y-celular]]).
 - `handoff_requests.resolution_note`, más un `CHECK` que exige `resolved_at` si y solo si el estado es `resuelto`.
 - `patients.source` con `CHECK` (`bot`, `panel`, `importacion`, `semilla`). Además:
   - `CHECK` de E.164 en los teléfonos y `birth_date <= current_date`;

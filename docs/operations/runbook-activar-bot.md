@@ -2,7 +2,7 @@
 title: Runbook — Activar el bot (Fase 1)
 status: implementado
 scope: pasos de cuentas y despliegue para encender el bot de la Fase 1
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # Runbook — Activar el bot (Fase 1)
@@ -16,7 +16,7 @@ Meta no acepta `clinicadrdennis.vercel.app` para verificar el negocio: es un dom
 1. ~~Comprar el dominio.~~ Hecho el 2026-12-28 en Porkbun.
 2. ~~Conectarlo a Vercel.~~ Hecho el 2026-12-28 ([[runbook-desplegar-landing]] § Dominio).
 3. ~~Variable `NEXT_PUBLIC_SITE_URL=https://drdennisflores.com`.~~ Puesta el 2026-12-28 en producción; vale desde el siguiente despliegue: el enlace de privacidad del bot y los avisos de Calendar salen de ahí.
-4. Antes de enviar la verificación, publicar en la landing el nombre legal, la dirección y el teléfono confirmados por el doctor (`src/config/content/clinic.ts`). Hoy dice "Información en actualización". <!-- verify: qué datos del sitio compara Meta -->
+4. ~~Publicar en la landing el nombre legal y la dirección.~~ Hecho el 2026-12-28. Alí decidió no mostrar el teléfono del consultorio. <!-- verify: qué datos del sitio compara Meta -->
 5. En Meta, poner `https://drdennisflores.com` como sitio web y repetir la verificación.
 6. En Resend, verificar el mismo dominio y usarlo en `RESEND_FROM_EMAIL`. Si Resend pide un SPF en la raíz, unirlo al que ya existe en Porkbun: un nombre solo puede tener un registro SPF.
 
@@ -56,7 +56,7 @@ En el SQL de Supabase (nube), con el secreto guardado en Vault y no escrito en e
 3. Variables del host: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (aleatorio).
 4. Configurar el webhook en la app: URL `<sitio>/api/whatsapp/webhook`, el mismo `WHATSAPP_VERIFY_TOKEN`, suscrito a `messages`.
 5. Barreras: `BOT_ENABLED=1` solo cuando se quiera que conteste, y `WHATSAPP_TEST_NUMBERS` con los teléfonos de Alí separados por comas. Con la lista llena, el bot ignora a cualquier otro número.
-6. Para el número real: verificación del negocio y coexistencia ([[0015-coexistencia-bot-y-celular]]). Es otro paso, con el sí de Alí.
+6. Para el número real: verificación del negocio y coexistencia ([[0015-coexistencia-bot-y-celular]]). Es otro paso, con el sí de Alí. Al conectarlo, suscribir el webhook también a `smb_message_echoes` y `account_update`, y apagar los mensajes automáticos de bienvenida y ausencia de la app: podrían pausar el bot ([[0018-turno-entre-bot-y-celular]]).
 
 ## 6. Recordatorios (Fase 2)
 

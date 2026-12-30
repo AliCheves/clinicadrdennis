@@ -83,6 +83,7 @@ export type Mensaje = {
   tipo: string;
   texto: string | null;
   enviadoPor: string | null;
+  desdeCelular: boolean;
   fecha: string;
 };
 
@@ -108,7 +109,7 @@ export async function listarConversaciones(db: Db): Promise<ConversacionResumen[
 export async function mensajesDe(db: Db, conversacionId: string): Promise<Mensaje[]> {
   const { data, error } = await db
     .from("messages")
-    .select("id, direction, kind, body, created_at, staff_users(full_name)")
+    .select("id, direction, kind, body, from_app, created_at, staff_users(full_name)")
     .eq("conversation_id", conversacionId)
     .order("created_at");
   if (error) throw new Error("No se pudieron leer los mensajes");
@@ -118,6 +119,7 @@ export async function mensajesDe(db: Db, conversacionId: string): Promise<Mensaj
     tipo: m.kind,
     texto: m.body,
     enviadoPor: m.staff_users?.full_name ?? null,
+    desdeCelular: m.from_app,
     fecha: m.created_at,
   }));
 }

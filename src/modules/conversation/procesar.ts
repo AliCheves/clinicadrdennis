@@ -26,6 +26,7 @@ import { pacientesPorTelefono, registrarPaciente } from "@/modules/patients";
 import type { CalendarClient } from "@/modules/sync";
 import type { Database, Json } from "@/types/database";
 import { abrirCaso, resolverSinRespuesta } from "./casos";
+import { pausaVencida } from "./ecos";
 import { avanzar, bienvenida, esConfirmacion, esEstadoBot, type ContextoBot, type EstadoBot, type Paso, type Servicios } from "./bot/maquina";
 
 type Db = SupabaseClient<Database>;
@@ -97,7 +98,7 @@ export async function procesarMensaje(deps: Dependencias, m: MensajeEntrante): P
   const { data: conv, error: eConv } = await db
     .from("conversations")
     .upsert({ wa_phone: telefono }, { onConflict: "wa_phone", ignoreDuplicates: false })
-    .select("id, state, context, needs_human")
+    .select("id, state, context, needs_human, paused_at")
     .single();
   if (eConv || !conv) throw new Error("No se pudo abrir la conversación");
 
@@ -121,13 +122,16 @@ export async function procesarMensaje(deps: Dependencias, m: MensajeEntrante): P
   // 3. Barreras: bot apagado, teléfono fuera de la lista de prueba, o la secretaria tiene la conversación.
   if (!puedeResponder(config, telefono)) return "registrado";
   // Confirmar una cita no interrumpe a la secretaria: se registra aunque el bot esté en pausa.
-  if (conv.needs_human && !esConfirmacion(m.entrada)) return "en_pausa";
+  const vencida = conv.needs_human && (await pausaVencida(db, conv.id, conv.paused_at, m.instante));
+  const enPausa = conv.needs_human && !vencida;
+  if (enPausa && !esConfirmacion(m.entrada)) return "en_pausa";
 
   // 4. Máquina de estados.
   const srv = crearServicios(deps, telefono, conv.id);
   const contexto = (conv.context ?? {}) as ContextoBot;
   let resultado: Paso;
-  if (!esEstadoBot(estadoActual)) {
+  // Tras una pausa vencida se empieza de nuevo: el flujo viejo ya no viene al caso.
+  if (vencida || !esEstadoBot(estadoActual)) {
     const esMenu = m.entrada.tipo === "respuesta" && /^(menu|rec):/.test(m.entrada.id);
     resultado = esMenu ? await avanzar("menu", {}, m.entrada, srv) : bienvenida();
   } else {
@@ -140,7 +144,7 @@ export async function procesarMensaje(deps: Dependencias, m: MensajeEntrante): P
     .update({
       state: resultado.estado,
       context: resultado.contexto as { [key: string]: Json | undefined },
-      ...(conv.needs_human
+      ...(enPausa
         ? {}
         : { needs_human: resultado.pausar, paused_at: resultado.pausar ? new Date().toISOString() : null }),
       ...(resultado.contexto.pacienteId ? { patient_id: resultado.contexto.pacienteId } : {}),
