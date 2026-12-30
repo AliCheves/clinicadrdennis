@@ -49,6 +49,17 @@ En el SQL de Supabase (nube), con el secreto guardado en Vault y no escrito en e
 - Cada 12 horas: `GET <sitio>/api/cron/renovar-canal-calendario` con el mismo encabezado. Abre el canal de avisos push de Calendar y lo renueva antes de que venza.
 - Cada 5 minutos: `GET <sitio>/api/cron/recordatorios` con el mismo encabezado.
 
+Las tres tareas se crearon el 2026-12-30 con este SQL. Leen el secreto `cron_secret` de Vault, que debe ser igual a `CRON_SECRET` en el host; si no existe, no llaman a nada. Al rotar la clave se cambia en los dos lados.
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule(j.nombre, j.horario, format($f$select net.http_get(url := %L, headers := jsonb_build_object('Authorization', 'Bearer ' || decrypted_secret), timeout_milliseconds := 60000) from vault.decrypted_secrets where name = 'cron_secret'$f$, 'https://drdennisflores.com/api/cron/' || j.nombre))
+from (values ('sincronizar-calendario', '*/5 * * * *'), ('renovar-canal-calendario', '0 */12 * * *'), ('recordatorios', '*/5 * * * *')) as j(nombre, horario);
+```
+
+Respuestas: `select status_code, content, created from net._http_response order by created desc limit 10;`
+
 ## 5. WhatsApp (Meta, cuenta del doctor)
 
 1. Para probar: usar el **número de pruebas** de la app de Meta, no el del consultorio.
