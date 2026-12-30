@@ -25,6 +25,7 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 - Cuando la secretaria contesta desde la app de WhatsApp Business, el mensaje aparece en el panel y el bot se pausa en esa conversación ([[whatsapp-integration]]).
 - El bot vuelve 24 horas después de la última respuesta del consultorio, si no hay un caso abierto. Vale también para el panel. Regla provisional ([[0018-turno-entre-bot-y-celular]]).
 - Migración `20261230000001_ecos_del_celular.sql`. Verificación: lint, tipos, Vitest 88/88, pgTAP 43/43, integración 20/20, Playwright del panel 12/12. Sin probar con un número real.
+- El runbook de Meta sigue ahora la coexistencia; todavía describía registrar el número solo en la API ([[runbook-meta-whatsapp-setup]]).
 
 ## 2026-12-28 — Meta rechaza la dirección de Vercel
 
