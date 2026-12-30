@@ -20,6 +20,13 @@ Qué pasó y cuándo, más reciente arriba. Cada fase cerrada, decisión, cuenta
 
 ---
 
+## 2026-12-30 — Cuentas del bot
+
+- Creados el proyecto de Supabase (6 migraciones aplicadas, registro público apagado), el calendario "Citas consultorio" y su acceso OAuth. Dominio verificado en el Resend de Alí ([[environments-and-accounts]]).
+- Variables puestas en Vercel, solo en producción. El login del panel ya abre; todavía no hay cuentas de usuario.
+- Tareas de `pg_cron` creadas ([[runbook-activar-bot]] § 4). La sincronización con Calendar está por comprobar.
+- El bot sigue apagado. Falta conectar el número de pruebas de Meta.
+
 ## 2026-12-30 — Respuestas desde el celular
 
 - Cuando la secretaria contesta desde la app de WhatsApp Business, el mensaje aparece en el panel y el bot se pausa en esa conversación ([[whatsapp-integration]]).
